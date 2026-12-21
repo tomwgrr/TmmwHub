@@ -1,7 +1,6 @@
 -- Client : construit les onglets à partir des JSON (serveur ou loader standalone).
 -- Purement décoratif : aucun bouton n'agit sur le jeu.
 local env = ...
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -15,7 +14,7 @@ local templates = gui.Templates
 local body = gui.Window.Shell.Body
 local sidebar, header, pages, veil = body.Sidebar, body.Header, body.Pages, body.Veil
 
-local TAB_STEP = 44
+local TAB_STEP = 42
 local tabs = {} -- { name, button, page, cards = { { frame, rows = { { row, text } } } } }
 local current
 
@@ -28,8 +27,12 @@ end
 
 local function paintTab(tab, over)
 	local selected = tabs[current] == tab
-	Anim.tween(tab.button, 0.25, { TextColor3 = if selected or over then Theme.text else Theme.muted })
-	Anim.tween(tab.button.Pad, 0.3, { PaddingLeft = UDim.new(0, if selected then 20 elseif over then 17 else 14) })
+	local shift = if selected then 4 elseif over then 2 else 0
+	Anim.tween(tab.button.Icon, 0.25, { Position = UDim2.fromOffset(8 + shift, 0) })
+	Anim.tween(tab.button.Label, 0.25, { Position = UDim2.fromOffset(38 + shift, 0) })
+	if not tab.highlight then
+		Anim.tween(tab.button.Back, 0.25, { BackgroundColor3 = if selected or over then Theme.row else Color3.fromHex("#202020") })
+	end
 end
 
 local function selectTab(index)
@@ -44,23 +47,35 @@ local function selectTab(index)
 		paintTab(previous)
 	end
 	paintTab(tab)
-	Anim.tween(sidebar.Indicator, 0.35, { Position = UDim2.fromOffset(10, sidebar.Tabs.Position.Y.Offset + (index - 1) * TAB_STEP) })
+	Anim.tween(sidebar.Indicator, 0.35, { Position = UDim2.fromOffset(0, sidebar.Tabs.Position.Y.Offset + index * TAB_STEP - 6) })
 
-	header.Title.Text = tab.name
-	header.Title.TextTransparency = 1
-	header.Title.Position = UDim2.fromOffset(28, 0)
-	Anim.tween(header.Title, 0.35, { TextTransparency = 0, Position = UDim2.fromOffset(20, 0) })
-
-	-- Les colonnes montent l'une après l'autre pendant que le voile disparaît.
+	-- La page monte pendant que le voile disparaît.
 	tab.page.Visible = true
 	veil.BackgroundTransparency = 0
 	Anim.tween(veil, 0.35, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
-	for i = 1, 2 do
-		local column = tab.page["Col" .. i]
-		local x = column.Position.X
-		column.Position = UDim2.new(x, UDim.new(0, 14 + i * 14))
-		Anim.tween(column, 0.4 + i * 0.08, { Position = UDim2.new(x, UDim.new(0, 1)) })
-	end
+	tab.page.Column.Position = UDim2.fromOffset(0, 24)
+	Anim.tween(tab.page.Column, 0.45, { Position = UDim2.new() })
+end
+
+-- Replie ou déplie une section
+local function setupCollapse(frame)
+	local holder, rows, vertical = frame.Holder, frame.Holder.Rows, frame.Header.Collapse.Vertical
+	local isOpen, id = true, 0
+	frame.Header.Collapse.Activated:Connect(function()
+		isOpen = not isOpen
+		id += 1
+		local mine = id
+		local scale = gui.Window.Scale.Scale
+		holder.AutomaticSize = Enum.AutomaticSize.None
+		holder.Size = UDim2.new(1, 0, 0, if isOpen then holder.Size.Y.Offset else rows.AbsoluteSize.Y / scale)
+		Anim.tween(vertical, 0.25, { Size = UDim2.fromOffset(2, if isOpen then 0 else 18) })
+		local target = if isOpen then rows.AbsoluteSize.Y / scale else 0
+		Anim.tween(holder, 0.35, { Size = UDim2.new(1, 0, 0, target) }).Completed:Wait()
+		if isOpen and mine == id then
+			holder.Size = UDim2.fromScale(1, 0)
+			holder.AutomaticSize = Enum.AutomaticSize.Y -- les listes déroulantes peuvent de nouveau l'agrandir
+		end
+	end)
 end
 
 -- Recherche sans tenir compte des accents ni des majuscules
@@ -99,35 +114,49 @@ local function search(query)
 end
 
 local function build(data)
-	sidebar.Title.Text = data.name
-	sidebar.Version.Text = "Version " .. data.version
+	header.Title.Text = data.name .. " - v" .. data.version
 	Theme.accent = Color3.fromHex(data.theme.accent)
 	Theme.onAccent(function()
-		sidebar.Indicator.Mark.BackgroundColor3 = Theme.accent
+		sidebar.Indicator.BackgroundColor3 = Theme.accent
+		header.Divider.BackgroundColor3 = Theme.accent
+		gui.OpenButton.Mark.BackgroundColor3 = Theme.accent
 	end)
 
 	for i, info in data.tabs do
 		local button = clone("Tab", sidebar.Tabs)
-		button.Text = info.name
+		button.Label.Text = info.name
+		button.Icon.Text = info.icon
 		button.LayoutOrder = i
+		if info.highlight then
+			button.Back.BackgroundColor3 = Color3.new(1, 1, 1)
+			button.Back.Highlight.Enabled = true
+		end
 		local page = clone("Page", pages)
 		page.Visible = false
-		local tab = { name = info.name, button = button, page = page, cards = {} }
+		local tab = { name = info.name, button = button, page = page, highlight = info.highlight, cards = {} }
 		tabs[i] = tab
 
 		for order, cardInfo in info.cards do
-			local frame = clone("Card", page["Col" .. cardInfo.col])
+			local frame = clone("Card", page.Column)
 			frame.LayoutOrder = order
-			frame.Title.Text = cardInfo.title
+			if cardInfo.title then
+				frame.Header.Title.Text = cardInfo.title
+				setupCollapse(frame)
+				Theme.onAccent(function()
+					frame.Header.Underline.BackgroundColor3 = Theme.accent
+				end)
+			else
+				frame.Header.Visible = false
+			end
 			local card = { frame = frame, rows = {} }
 			table.insert(tab.cards, card)
 			for position, rowInfo in cardInfo.rows do
 				local builder = Rows[rowInfo.type]
 				if builder then
 					rowInfo.id = rowInfo.id or (info.name .. "/" .. tostring(rowInfo.label or rowInfo.type))
-					local row = builder(rowInfo, frame, data)
+					local row = builder(rowInfo, frame.Holder.Rows, data)
 					row.LayoutOrder = position
-					table.insert(card.rows, { row = row, text = normalize((rowInfo.label or "") .. " " .. cardInfo.title) })
+					table.insert(card.rows, { row = row, text = normalize((rowInfo.label or rowInfo.text or "") .. " " .. (cardInfo.title or "")) })
 				else
 					warn("[Mirage] Type de ligne inconnu : " .. tostring(rowInfo.type))
 				end
@@ -145,7 +174,7 @@ local function build(data)
 	sidebar.Indicator.Visible = true
 	selectTab(1)
 	task.spawn(Rows.ready)
-	local box = sidebar.Search
+	local box = body.Search
 	box:GetPropertyChangedSignal("Text"):Connect(function()
 		search(box.Text)
 	end)
@@ -153,13 +182,14 @@ local function build(data)
 		Anim.tween(box.Line, 0.2, { Color = Theme.muted })
 	end)
 	box.FocusLost:Connect(function()
-		Anim.tween(box.Line, 0.2, { Color = Theme.off })
+		Anim.tween(box.Line, 0.2, { Color = Theme.bg })
 	end)
 end
 
 -- Boutons d'ouverture et de fermeture
 Window.start(gui)
 header.Close.Activated:Connect(Window.toggle)
+header.Minimize.Activated:Connect(Window.minimize)
 gui.OpenButton.Activated:Connect(Window.toggle)
 if env and env.keybind then
 	local inputConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -176,16 +206,14 @@ if env and env.keybind then
 else
 	ReplicatedStorage:WaitForChild("MirageInput"):WaitForChild("ToggleMenu").Pressed:Connect(Window.toggle)
 end
-Anim.hover(header.Close, function(over)
-	Anim.tween(header.Close, 0.2, { BackgroundTransparency = if over then 0 else 1, TextColor3 = if over then Theme.text else Theme.muted })
-end)
+for _, button in { header.Close, header.Minimize } do
+	Anim.hover(button, function(over)
+		Anim.tween(button, 0.2, { BackgroundTransparency = if over then 0 else 1 })
+	end)
+end
 Anim.hover(gui.OpenButton, function(over)
 	Anim.tween(gui.OpenButton.Line, 0.2, { Color = if over then Theme.muted else Theme.off })
 end)
-
-local player = Players.LocalPlayer
-sidebar.PlayerName.Text = player.DisplayName
-sidebar.Avatar.Image = `rbxthumb://type=AvatarHeadShot&id={player.UserId}&w=150&h=150`
 
 -- Barre de chargement pendant les requêtes du serveur
 local loading = true
@@ -199,13 +227,13 @@ task.spawn(function()
 	header.Progress.Visible = false
 end)
 
-header.Title.Text = "Chargement"
+header.Title.Text = "Mirage - chargement"
 local response = if env and env.loadData then env.loadData() else ReplicatedStorage:WaitForChild("MirageGetData"):InvokeServer()
 loading = false
 if response.ok then
 	build(response.data)
 else
-	header.Title.Text = "Connexion impossible"
+	header.Title.Text = "Mirage - connexion impossible"
 	pages.Empty.Text = if env then "Impossible de télécharger les fichiers JSON." else "Vérifie l'adresse BaseUrl et l'option « Allow HTTP Requests »."
 	pages.Empty.Visible = true
 end

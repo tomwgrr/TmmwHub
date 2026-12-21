@@ -1,7 +1,0 @@
-{
-  "name": "Configs",
-  "cards": [
-    { "col": 1, "title": "Mes configs", "rows": [ { "type": "configList" } ] },
-    { "col": 2, "title": "Config sélectionnée", "rows": [ { "type": "configEdit" } ] }
-  ]
-}

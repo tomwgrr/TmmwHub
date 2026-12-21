@@ -3,14 +3,14 @@ local env = ...
 local RunService = game:GetService("RunService")
 local Anim = if env then env.Anim else require(script.Parent.Anim)
 
-local WIDTH, HEIGHT = 820, 520
+local WIDTH, HEIGHT, TITLE = 760, 560, 32
 local Window = {}
 
 function Window.start(gui)
 	local window = gui.Window
 	local header = window.Shell.Body.Header
 	local openButton = gui.OpenButton
-	local isOpen, changeId, fit = false, 0, 1
+	local isOpen, minimized, changeId, fit = false, false, 0, 1
 	local target = Vector2.zero -- décalage voulu par rapport au centre
 	local shown = Vector2.zero -- décalage affiché, qui rattrape target
 
@@ -22,10 +22,16 @@ function Window.start(gui)
 		target = Vector2.new(math.clamp(target.X, -maxX, maxX), math.clamp(target.Y, -maxUp, maxDown))
 	end
 
+	-- La fenêtre est ancrée par le haut pour se déplier vers le bas.
+	local function place()
+		window.Position = UDim2.new(0.5, shown.X, 0.5, shown.Y - HEIGHT * fit / 2)
+	end
+
 	local function updateFit()
 		fit = math.min(1, gui.AbsoluteSize.X / (WIDTH + 24), gui.AbsoluteSize.Y / (HEIGHT + 24))
 		window.Scale.Scale = fit
 		clampTarget()
+		place()
 	end
 
 	local function setOpen(value)
@@ -33,6 +39,7 @@ function Window.start(gui)
 		changeId += 1
 		local id = changeId
 		if isOpen then
+			minimized = false
 			window.Visible = true
 			Anim.tween(openButton, 0.25, { Position = UDim2.new(0.5, 0, 0, -130) })
 			-- Une ligne s'étire, puis la fenêtre se déplie.
@@ -67,7 +74,7 @@ function Window.start(gui)
 			if (shown - target).Magnitude < 0.3 then
 				shown = target
 			end
-			window.Position = UDim2.new(0.5, shown.X, 0.5, shown.Y)
+			place()
 		end
 	end)
 	gui.Destroying:Connect(function()
@@ -79,6 +86,15 @@ function Window.start(gui)
 
 	function Window.toggle()
 		setOpen(not isOpen)
+	end
+	-- Réduit la fenêtre à sa barre de titre, ou la redéplie.
+	function Window.minimize()
+		if not isOpen then
+			return
+		end
+		minimized = not minimized
+		changeId += 1
+		Anim.tween(window, 0.35, { Size = UDim2.fromOffset(WIDTH, if minimized then TITLE else HEIGHT) })
 	end
 	window.Size = UDim2.fromOffset(0, 2)
 	task.spawn(setOpen, true)

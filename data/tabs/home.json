@@ -1,0 +1,68 @@
+{
+  "name": "Home",
+  "icon": "house",
+  "cards": [
+    {
+      "rows": [
+        {
+          "type": "banners",
+          "items": [
+            {
+              "width": 0.62,
+              "colors": [
+                "#E8892B",
+                "#C65F14"
+              ],
+              "image": "avatar",
+              "text": "Bienvenue, {player} !"
+            },
+            {
+              "width": 0.38,
+              "colors": [
+                "#4A5DB8",
+                "#6F82D6"
+              ],
+              "icon": "two-people",
+              "small": "Sur ce serveur",
+              "text": "{count}"
+            }
+          ]
+        },
+        {
+          "type": "banners",
+          "items": [
+            {
+              "width": 0.42,
+              "colors": [
+                "#B59E00",
+                "#8F7A00"
+              ],
+              "icon": "circle-check",
+              "text": "Premium"
+            },
+            {
+              "width": 0.58,
+              "colors": [
+                "#4E8F0A",
+                "#6BA512"
+              ],
+              "icon": "circle-person",
+              "small": "Connecté en tant que",
+              "text": "{user}"
+            }
+          ]
+        },
+        {
+          "type": "changelog",
+          "title": "Nouveautés - v3.0",
+          "lines": [
+            "[*] Nouveau style et nouveaux onglets",
+            "[*] Sections repliables, bouton réduire",
+            "[*] Configs et touches personnalisables",
+            "[!] Interface décorative : aucun bouton n'agit sur le jeu."
+          ]
+        }
+      ]
+    }
+  ]
+}

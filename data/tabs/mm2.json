@@ -1,0 +1,130 @@
+{
+  "name": "MM2",
+  "icon": "controller",
+  "cards": [
+    {
+      "title": "Visuels",
+      "rows": [
+        {
+          "type": "heading",
+          "text": "Esp"
+        },
+        {
+          "type": "roles",
+          "label": "Rôles",
+          "options": [
+            {
+              "name": "Innocent",
+              "color": "#4CC26B",
+              "on": true
+            },
+            {
+              "name": "Sheriff",
+              "color": "#4A90F0",
+              "on": true
+            },
+            {
+              "name": "Murderer",
+              "color": "#E5484D",
+              "on": true
+            }
+          ]
+        },
+        {
+          "type": "toggle",
+          "label": "Gun ESP",
+          "id": "gunesp",
+          "on": true,
+          "preview": "Gun"
+        },
+        {
+          "type": "heading",
+          "text": "Repères"
+        },
+        {
+          "type": "toggle",
+          "label": "Boîte",
+          "on": true,
+          "preview": "Box"
+        },
+        {
+          "type": "toggle",
+          "label": "Pseudo",
+          "on": true,
+          "preview": "PlayerName"
+        },
+        {
+          "type": "toggle",
+          "label": "Barre de vie",
+          "on": true,
+          "preview": "Health"
+        },
+        {
+          "type": "toggle",
+          "label": "Distance",
+          "preview": "Distance"
+        },
+        {
+          "type": "toggle",
+          "label": "Ligne",
+          "preview": "Tracer"
+        },
+        {
+          "type": "slider",
+          "label": "Portée",
+          "min": 50,
+          "max": 2000,
+          "value": 750,
+          "suffix": " m"
+        }
+      ]
+    },
+    {
+      "title": "Aperçu",
+      "rows": [
+        {
+          "type": "preview"
+        }
+      ]
+    },
+    {
+      "title": "Farm",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Auto farm",
+          "id": "autofarm"
+        },
+        {
+          "type": "toggle",
+          "label": "Reset when full"
+        },
+        {
+          "type": "slider",
+          "label": "Vitesse",
+          "min": 1,
+          "max": 30,
+          "value": 12,
+          "suffix": "",
+          "warnAbove": 12,
+          "warning": "Attention : risqué d'augmenter"
+        }
+      ]
+    },
+    {
+      "title": "Arme",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Auto grab gun",
+          "id": "autograb"
+        },
+        {
+          "type": "button",
+          "label": "Grab gun",
+          "id": "grabgun"
+        }
+      ]
+    }
+  ]
+}

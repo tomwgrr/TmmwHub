@@ -1,0 +1,49 @@
+{
+  "name": "Audios",
+  "icon": "speaker",
+  "cards": [
+    {
+      "title": "Volume",
+      "rows": [
+        {
+          "type": "slider",
+          "label": "Musique",
+          "min": 0,
+          "max": 100,
+          "value": 50,
+          "suffix": " %"
+        },
+        {
+          "type": "slider",
+          "label": "Effets",
+          "min": 0,
+          "max": 100,
+          "value": 70,
+          "suffix": " %"
+        },
+        {
+          "type": "toggle",
+          "label": "Couper le son"
+        }
+      ]
+    },
+    {
+      "title": "Lecture",
+      "rows": [
+        {
+          "type": "choice",
+          "label": "Ambiance",
+          "options": [
+            "Calme",
+            "Rythmée",
+            "Nuit"
+          ]
+        },
+        {
+          "type": "toggle",
+          "label": "Lecture en boucle"
+        }
+      ]
+    }
+  ]
+}

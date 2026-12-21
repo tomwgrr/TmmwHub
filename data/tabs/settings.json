@@ -1,0 +1,49 @@
+{
+  "name": "Settings",
+  "icon": "gear",
+  "cards": [
+    {
+      "title": "Apparence",
+      "rows": [
+        {
+          "type": "swatches",
+          "label": "Couleur"
+        },
+        {
+          "type": "toggle",
+          "label": "Liste des modules actifs",
+          "ui": "ActiveList"
+        },
+        {
+          "type": "toggle",
+          "label": "Notifications",
+          "ui": "Toasts"
+        },
+        {
+          "type": "choice",
+          "label": "Langue",
+          "options": [
+            "Français",
+            "English"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mes configs",
+      "rows": [
+        {
+          "type": "configList"
+        }
+      ]
+    },
+    {
+      "title": "Config sélectionnée",
+      "rows": [
+        {
+          "type": "configEdit"
+        }
+      ]
+    }
+  ]
+}

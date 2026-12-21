@@ -1,0 +1,32 @@
+{
+  "name": "Scripts",
+  "icon": "code",
+  "cards": [
+    {
+      "title": "Serveur",
+      "rows": [
+        {
+          "type": "button",
+          "label": "Rejoindre à nouveau"
+        },
+        {
+          "type": "button",
+          "label": "Changer de serveur"
+        }
+      ]
+    },
+    {
+      "title": "Personnage",
+      "rows": [
+        {
+          "type": "button",
+          "label": "Réapparaître"
+        },
+        {
+          "type": "button",
+          "label": "Recharger l'avatar"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "Premium",
+  "icon": "star",
+  "highlight": true,
+  "cards": [
+    {
+      "title": "Avantages",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Badge dans le chat"
+        },
+        {
+          "type": "toggle",
+          "label": "Pseudo en couleur"
+        },
+        {
+          "type": "toggle",
+          "label": "Effet de particules"
+        }
+      ]
+    },
+    {
+      "title": "Style",
+      "rows": [
+        {
+          "type": "choice",
+          "label": "Badge",
+          "options": [
+            "Étoile",
+            "Couronne",
+            "Lune"
+          ]
+        },
+        {
+          "type": "slider",
+          "label": "Intensité",
+          "min": 0,
+          "max": 100,
+          "value": 60,
+          "suffix": " %"
+        }
+      ]
+    }
+  ]
+}

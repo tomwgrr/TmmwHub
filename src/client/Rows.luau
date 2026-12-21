@@ -1,5 +1,6 @@
 -- Un constructeur par type de ligne présent dans les JSON.
 local env = ...
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Anim = if env then env.Anim else require(script.Parent.Anim)
@@ -23,21 +24,19 @@ end
 
 function Rows.toggle(info, parent)
 	local row = clone("Toggle", parent)
-	local track, knob = row.Track, row.Track.Knob
+	local knob = row.Track.Knob
 	local on, held = info.on == true, false
 	row.Label.Text = info.label
 	Anim.rowHover(row)
 
 	local function paint(instant)
 		local t = if instant then 0 else 0.28
-		local width = if held then 22 else 16 -- le bouton s'étire tant qu'on appuie
-		Anim.tween(track, t, { BackgroundColor3 = if on then Theme.accent else Theme.off })
+		local width = if held then 46 else 36 -- le bouton s'étire tant qu'on appuie
 		Anim.tween(knob, t, {
-			Size = UDim2.fromOffset(width, 16),
-			Position = UDim2.new(0, if on then 37 - width else 3, 0.5, 0),
-			BackgroundColor3 = if on then Theme.bg else Theme.text,
+			Size = UDim2.fromOffset(width, 22),
+			Position = UDim2.new(0, if on then 81 - width else 3, 0.5, 0),
+			BackgroundColor3 = if on then Theme.yes else Theme.no,
 		})
-		Anim.tween(row.Label, t, { TextColor3 = if on then Theme.text else Theme.muted })
 	end
 	local function apply(instant)
 		if info.ui then
@@ -99,13 +98,13 @@ function Rows.slider(info, parent)
 	if info.warning then
 		row.Warning.Text = info.warning
 		row.Warning.Visible = true
-		row.Size = UDim2.new(1, 0, 0, 82)
+		row.Size = UDim2.new(1, 0, 0, 62)
 	end
 
 	-- Au-dessus de warnAbove, le curseur et l'avertissement passent au rouge.
 	local function paintRisk(t)
 		local risky = info.warnAbove ~= nil and value > info.warnAbove
-		Anim.tween(bar.Fill, t, { BackgroundColor3 = if risky then Theme.danger else Theme.accent })
+		Anim.tween(bar.Fill, t, { BackgroundColor3 = (if risky then Theme.danger else Theme.accent):Lerp(Color3.new(), 0.35) })
 		Anim.tween(row.Warning, t, { TextColor3 = if risky then Theme.danger else Theme.muted })
 	end
 
@@ -119,8 +118,7 @@ function Rows.slider(info, parent)
 	end
 	local function paint()
 		local big = dragging or over
-		Anim.tween(bar.Knob, 0.2, { Size = if big then UDim2.fromOffset(8, 20) else UDim2.fromOffset(6, 14) })
-		Anim.tween(box, 0.2, { TextColor3 = if big then Theme.text else Theme.muted })
+		Anim.tween(bar.Knob, 0.2, { Size = if big then UDim2.fromOffset(6, 20) else UDim2.fromOffset(4, 14) })
 	end
 	local function fromPointer(position)
 		local ratio = math.clamp((position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
@@ -186,9 +184,9 @@ function Rows.choice(info, parent)
 		end
 		isOpen = value
 		closeOpenChoice = if value then close else nil
-		Anim.tween(row, 0.32, { Size = UDim2.new(1, 0, 0, if isOpen then 54 + #info.options * 30 else 44) })
+		Anim.tween(row, 0.32, { Size = UDim2.new(1, 0, 0, if isOpen then 48 + #info.options * 30 else 38) })
 		Anim.tween(pick.Sign.Vertical, 0.25, { Size = UDim2.fromOffset(1, if isOpen then 0 else 9) })
-		Anim.tween(pick.Line, 0.25, { Color = if isOpen then Theme.muted else Theme.off })
+		Anim.tween(pick.Line, 0.25, { Color = if isOpen then Theme.muted else Theme.bg })
 	end
 	local function paint()
 		for i, button in buttons do
@@ -215,7 +213,7 @@ function Rows.choice(info, parent)
 	end
 	Anim.hover(pick, function(over)
 		if not isOpen then
-			Anim.tween(pick.Line, 0.2, { Color = if over then Theme.muted else Theme.off })
+			Anim.tween(pick.Line, 0.2, { Color = if over then Theme.muted else Theme.bg })
 		end
 	end)
 	pick.Activated:Connect(function()
@@ -338,12 +336,76 @@ function Rows.key(info, parent)
 					bind.set(key.Name)
 				end
 			end
-			Anim.tween(cap.Line, 0.2, { Color = Theme.off })
+			Anim.tween(cap.Line, 0.2, { Color = Theme.bg })
 			task.wait(0.3)
 			setMenuEnabled(true)
 			listening = false
 		end)
 	end)
+	return row
+end
+
+function Rows.heading(info, parent)
+	local row = clone("Heading", parent)
+	row.Text = info.text
+	return row
+end
+
+-- Accueil ---------------------------------------------------------------
+
+function Rows.banners(info, parent)
+	local row = clone("BannerRow", parent)
+	local player = Players.LocalPlayer
+	local x = 0
+	for i, item in info.items do
+		local banner = clone("Banner", row)
+		local last = i == #info.items
+		banner.Position = UDim2.new(x, if i > 1 then 5 else 0, 0, 0)
+		banner.Size = UDim2.new(item.width, (if i > 1 then -5 else 0) + (if last then 0 else -5), 1, 0)
+		x += item.width
+		banner.Colors.Color = ColorSequence.new(Color3.fromHex(item.colors[1]), Color3.fromHex(item.colors[2]))
+		if item.image == "avatar" then
+			banner.Icon.Visible = false
+			banner.Image.Visible = true
+			banner.Image.Image = `rbxthumb://type=AvatarHeadShot&id={player.UserId}&w=150&h=150`
+			banner.Text.Position = UDim2.fromOffset(80, 22)
+			banner.Text.Size = UDim2.new(1, -88, 0, 28)
+		else
+			banner.Icon.Text = item.icon
+		end
+		if item.small then
+			banner.Small.Text = item.small
+			banner.Text.Position = UDim2.fromOffset(64, 31)
+			banner.Text.Size = UDim2.new(1, -72, 0, 28)
+		end
+
+		local function fill()
+			local count = #Players:GetPlayers()
+			local values = { player = player.DisplayName, user = player.Name, count = count .. if count > 1 then " joueurs" else " joueur" }
+			banner.Text.Text = item.text:gsub("{(%w+)}", values)
+		end
+		fill()
+		if item.text:find("{count}", 1, true) then
+			local connections = {
+				Players.PlayerAdded:Connect(fill),
+				Players.PlayerRemoving:Connect(function()
+					task.defer(fill)
+				end),
+			}
+			gui.Destroying:Connect(function()
+				for _, connection in connections do
+					connection:Disconnect()
+				end
+			end)
+		end
+	end
+	return row
+end
+
+function Rows.changelog(info, parent)
+	local row = clone("Changelog", parent)
+	row.Title.Text = info.title
+	row.Lines.Text = table.concat(info.lines, "\n")
 	return row
 end
 
@@ -358,14 +420,14 @@ end
 local function makeButton(row, label, x, width, callback)
 	local button = clone("Button", row)
 	button.Text = label
-	button.Position = UDim2.new(x, 1 + x * 6, 0, 5)
-	button.Size = UDim2.new(width, if width < 1 then -5 else -2, 0, 34)
+	button.Position = UDim2.new(x, 1 + x * 6, 0, 1)
+	button.Size = UDim2.new(width, if width < 1 then -5 else -2, 0, 36)
 	Anim.hover(button, function(over)
-		Anim.tween(button.Line, 0.2, { Color = if over then Theme.muted else Theme.off })
+		Anim.tween(button.Line, 0.2, { Color = if over then Theme.muted else Theme.row })
 	end)
 	local function press()
 		button.BackgroundColor3 = Theme.off
-		Anim.tween(button, 0.5, { BackgroundColor3 = Theme.bg })
+		Anim.tween(button, 0.5, { BackgroundColor3 = Theme.row })
 		callback()
 	end
 	button.Activated:Connect(press)
@@ -515,7 +577,7 @@ function Rows.configList(_, parent)
 			button.TextColor3 = if on then Theme.text else Theme.muted
 			button.BackgroundTransparency = if on then 0 else 1
 			button.Mark.BackgroundColor3 = Theme.accent
-			button.Mark.Size = UDim2.new(0, 2, if on then 1 else 0, 0)
+			button.Mark.Size = UDim2.new(0, 3, if on then 1 else 0, 0)
 			button.State.Text = if config.name == activeName then "Active" elseif config.name == autoName then "Auto" else ""
 			Anim.hover(button, function(over)
 				if config ~= selected then
@@ -684,7 +746,7 @@ function Rows.swatches(info, parent, data)
 		end)
 		Theme.onAccent(function()
 			local selected = Theme.accent == color
-			Anim.tween(swatch.Fill, 0.25, { Size = if selected then UDim2.new(1, -10, 1, -10) else UDim2.fromScale(1, 1) })
+			Anim.tween(swatch.Fill, 0.25, { Size = if selected then UDim2.new(1, -8, 1, -8) else UDim2.fromScale(1, 1) })
 			swatch.Ring.Enabled = selected
 			swatch.Ring.Color = color
 		end)

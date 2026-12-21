@@ -1,6 +1,17 @@
 {
   "name": "Mirage",
-  "version": "2.0",
+  "version": "3.0",
   "theme": "theme.json",
-  "tabs": ["tabs/visee.json", "tabs/visuels.json", "tabs/mouvement.json", "tabs/farm.json", "tabs/divers.json", "tabs/configs.json", "tabs/reglages.json"]
+  "tabs": [
+    "tabs/home.json",
+    "tabs/mm2.json",
+    "tabs/universal.json",
+    "tabs/scripts.json",
+    "tabs/premium.json",
+    "tabs/settings.json",
+    "tabs/chat.json",
+    "tabs/audios.json",
+    "tabs/control.json",
+    "tabs/sniper.json"
+  ]
 }

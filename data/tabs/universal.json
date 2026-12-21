@@ -1,0 +1,79 @@
+{
+  "name": "Universal",
+  "icon": "globe-simplified",
+  "cards": [
+    {
+      "title": "Mouvement",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Vitesse"
+        },
+        {
+          "type": "slider",
+          "label": "Multiplicateur",
+          "min": 1,
+          "max": 10,
+          "value": 2,
+          "suffix": "x"
+        },
+        {
+          "type": "toggle",
+          "label": "Saut infini"
+        },
+        {
+          "type": "slider",
+          "label": "Hauteur de saut",
+          "min": 10,
+          "max": 200,
+          "value": 50,
+          "suffix": ""
+        }
+      ]
+    },
+    {
+      "title": "Vol",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Voler"
+        },
+        {
+          "type": "choice",
+          "label": "Style",
+          "options": [
+            "Lent",
+            "Normal",
+            "Rapide"
+          ]
+        },
+        {
+          "type": "toggle",
+          "label": "Traverser les murs"
+        }
+      ]
+    },
+    {
+      "title": "Confort",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Anti-inactivité",
+          "on": true
+        },
+        {
+          "type": "toggle",
+          "label": "Plein jour"
+        },
+        {
+          "type": "slider",
+          "label": "Limite d'images",
+          "min": 30,
+          "max": 240,
+          "value": 144,
+          "suffix": " ips"
+        }
+      ]
+    }
+  ]
+}

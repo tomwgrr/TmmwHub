@@ -1,0 +1,43 @@
+{
+  "name": "Chat",
+  "icon": "speech-bubble-align-left",
+  "cards": [
+    {
+      "title": "Rôles",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Révéler les rôles",
+          "id": "rolechat"
+        },
+        {
+          "type": "choice",
+          "label": "Révéler",
+          "options": [
+            "Murderer",
+            "Sheriff",
+            "Les deux"
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Envoyer dans le chat",
+          "id": "sendroles"
+        }
+      ]
+    },
+    {
+      "title": "Messages",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Afficher l'heure"
+        },
+        {
+          "type": "toggle",
+          "label": "Masquer le spam"
+        }
+      ]
+    }
+  ]
+}

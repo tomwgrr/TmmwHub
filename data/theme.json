@@ -1,9 +1,10 @@
 {
-  "accent": "#D9D9D9",
+  "accent": "#FF8A1F",
   "accents": [
-    "#D9D9D9",
-    "#8FA3B8",
-    "#93A893",
-    "#B8A58F"
+    "#FF8A1F",
+    "#8A5CF0",
+    "#5F7BEA",
+    "#6DBB2A",
+    "#E0C021"
   ]
 }

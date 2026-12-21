@@ -1,13 +1,14 @@
 -- Couleurs partagées par les modules du client. L'accent vient de data/theme.json.
 local Theme = {
-	bg = Color3.fromHex("#18191B"),
-	card = Color3.fromHex("#1F2023"),
-	off = Color3.fromHex("#3A3C40"),
-	line = Color3.fromHex("#2A2C2F"),
-	text = Color3.fromHex("#E8E8E8"),
-	muted = Color3.fromHex("#9A9CA1"),
-	danger = Color3.fromHex("#E5484D"),
-	accent = Color3.fromHex("#D9D9D9"),
+	bg = Color3.fromHex("#1D1D1D"),
+	row = Color3.fromHex("#2C2C2C"),
+	off = Color3.fromHex("#404040"),
+	text = Color3.fromHex("#F2F2F2"),
+	muted = Color3.fromHex("#A8A8A8"),
+	danger = Color3.fromHex("#F05050"),
+	yes = Color3.fromHex("#5CC85C"),
+	no = Color3.fromHex("#D95050"),
+	accent = Color3.fromHex("#FF8A1F"),
 }
 
 local listeners = {}
