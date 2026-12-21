@@ -8,7 +8,8 @@ local Theme = if env then env.Theme else require(script.Parent.Theme)
 local Preview = {}
 local state = {}
 local frame
-local roleColor -- couleur du rôle choisi, sinon celle du thème
+local roleColor -- couleur du rôle affiché, sinon celle du thème
+local cycleId = 0
 
 -- Chaque repère a sa propre animation d'apparition.
 local show = {
@@ -44,11 +45,30 @@ local function paint(t)
 	Anim.tween(frame.PlayerName, t, { TextColor3 = roleColor or Theme.text })
 end
 
-function Preview.setColor(color, instant)
-	roleColor = color
-	if frame then
-		paint(if instant then 0 else 0.35)
+-- Une couleur : fixe. Plusieurs : l'aperçu passe de l'une à l'autre. Aucune : couleur du thème.
+function Preview.setColors(colors, index)
+	cycleId += 1
+	local id = cycleId
+	local function applyColor()
+		roleColor = colors[index]
+		if frame then
+			paint(0.35)
+		end
 	end
+	applyColor()
+	if #colors < 2 then
+		return
+	end
+	task.spawn(function()
+		while true do
+			task.wait(1.6)
+			if id ~= cycleId or (frame and not frame.Parent) then
+				return
+			end
+			index = index % #colors + 1
+			applyColor()
+		end
+	end)
 end
 
 local function loadAvatar(world)

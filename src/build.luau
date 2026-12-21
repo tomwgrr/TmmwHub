@@ -156,6 +156,7 @@ new("Frame", track, { Name = "Knob", AnchorPoint = V(0, 0.5), Position = U(0, 3,
 local slider = template("Frame", "Slider", { Size = U(1, 0, 0, 58), BackgroundTransparency = 1 })
 rowLabel(slider, 84, 32)
 text("TextBox", slider, "Value", "0", 15, REG, MUTED, { AnchorPoint = V(1, 0), Position = S(1, 0), Size = O(80, 32), TextXAlignment = Enum.TextXAlignment.Right, ClearTextOnFocus = false })
+text("TextLabel", slider, "Warning", "", 14, REG, MUTED, { Visible = false, Position = O(0, 56), Size = U(1, 0, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd })
 local hit = new("Frame", slider, { Name = "Hit", Position = O(0, 28), Size = U(1, 0, 0, 28), BackgroundTransparency = 1, Active = true })
 new("UIDragDetector", hit, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
 local bar = new("Frame", hit, { Name = "Bar", AnchorPoint = V(0, 0.5), Position = U(0, 3, 0.5, 0), Size = U(1, -6, 0, 4), BackgroundColor3 = OFF })
@@ -190,16 +191,15 @@ local swatch = template("TextButton", "Swatch", { Text = "", Size = O(34, 34), B
 stroke(swatch, ACCENT, "Ring").Enabled = false
 new("Frame", swatch, { Name = "Fill", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = S(1, 1), BackgroundColor3 = ACCENT })
 
--- Sélecteur segmenté : le surlignage glisse derrière les boutons
+-- Sélecteur de rôles : chaque segment s'active séparément
 local roles = template("Frame", "Roles", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
 rowLabel(roles, 0, 32)
 local rolesBar = new("Frame", roles, { Name = "Bar", Position = O(1, 36), Size = U(1, -2, 0, 36), BackgroundColor3 = BG })
 stroke(rolesBar, OFF)
-local highlight = new("Frame", rolesBar, { Name = "Highlight", BackgroundTransparency = 0.8 })
-new("Frame", highlight, { Name = "Mark", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 2) })
 local rolesList = new("Frame", rolesBar, { Name = "List", Size = S(1, 1), BackgroundTransparency = 1 })
 list(rolesList, 0, { FillDirection = Enum.FillDirection.Horizontal })
-text("TextButton", T, "Role", "Rôle", 15, MED, MUTED, { Visible = false, TextXAlignment = Enum.TextXAlignment.Center })
+local role = text("TextButton", T, "Role", "Rôle", 15, MED, MUTED, { Visible = false, TextXAlignment = Enum.TextXAlignment.Center })
+new("Frame", role, { Name = "Mark", AnchorPoint = V(0.5, 1), Position = S(0.5, 1), Size = O(0, 2) })
 
 local toast = template("Frame", "Toast", { Size = O(260, 46), BackgroundTransparency = 1 })
 local inner = new("Frame", toast, { Name = "Inner", Size = O(260, 46), BackgroundColor3 = PANEL })

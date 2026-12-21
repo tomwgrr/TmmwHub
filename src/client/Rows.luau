@@ -79,6 +79,18 @@ function Rows.slider(info, parent)
 	local suffix = info.suffix or ""
 	local value, dragging, over = info.value, false, false
 	row.Label.Text = info.label
+	if info.warning then
+		row.Warning.Text = info.warning
+		row.Warning.Visible = true
+		row.Size = UDim2.new(1, 0, 0, 82)
+	end
+
+	-- Au-dessus de warnAbove, le curseur et l'avertissement passent au rouge.
+	local function paintRisk(t)
+		local risky = info.warnAbove ~= nil and value > info.warnAbove
+		Anim.tween(bar.Fill, t, { BackgroundColor3 = if risky then Theme.danger else Theme.accent })
+		Anim.tween(row.Warning, t, { TextColor3 = if risky then Theme.danger else Theme.muted })
+	end
 
 	local function set(new, t)
 		value = math.clamp(math.round(new), info.min, info.max)
@@ -86,6 +98,7 @@ function Rows.slider(info, parent)
 		Anim.tween(bar.Fill, t, { Size = UDim2.fromScale(ratio, 1) })
 		Anim.tween(bar.Knob, t, { Position = UDim2.fromScale(ratio, 0.5) })
 		box.Text = value .. suffix
+		paintRisk(0.2)
 	end
 	local function paint()
 		local big = dragging or over
@@ -121,7 +134,7 @@ function Rows.slider(info, parent)
 	end)
 
 	Theme.onAccent(function()
-		bar.Fill.BackgroundColor3 = Theme.accent
+		paintRisk(0)
 	end)
 	set(value, 0)
 	return row
@@ -264,41 +277,54 @@ end
 
 function Rows.roles(info, parent)
 	local row = clone("Roles", parent)
-	local highlight = row.Bar.Highlight
-	local width = 1 / #info.options
-	local selected
-	local buttons = {}
+	local selected = {}
 	row.Label.Text = info.label
-	highlight.Size = UDim2.fromScale(width, 1)
 
-	local function select(index, instant)
-		selected = index
-		local t = if instant then 0 else 0.35
-		local color = Color3.fromHex(info.options[index].color)
-		Anim.tween(highlight, t, { Position = UDim2.fromScale((index - 1) * width, 0), BackgroundColor3 = color })
-		Anim.tween(highlight.Mark, t, { BackgroundColor3 = color })
-		for i, button in buttons do
-			Anim.tween(button, t, { TextColor3 = if i == index then Theme.text else Theme.muted })
+	-- Envoie les couleurs cochées à l'aperçu, en commençant par le rôle cliqué.
+	local function updatePreview(clicked)
+		local colors, first = {}, 1
+		for i, option in info.options do
+			if selected[i] then
+				table.insert(colors, Color3.fromHex(option.color))
+				if i == clicked then
+					first = #colors
+				end
+			end
 		end
-		Preview.setColor(color, instant)
+		Preview.setColors(colors, first)
 	end
 
 	for i, option in info.options do
 		local button = clone("Role", row.Bar.List)
+		local color = Color3.fromHex(option.color)
+		local over = false
 		button.Text = option.name
 		button.LayoutOrder = i
-		button.Size = UDim2.fromScale(width, 1)
-		buttons[i] = button
-		Anim.hover(button, function(over)
-			if i ~= selected then
-				Anim.tween(button, 0.2, { TextColor3 = if over then Theme.text else Theme.muted })
-			end
+		button.Size = UDim2.fromScale(1 / #info.options, 1)
+		button.BackgroundColor3 = color
+		button.Mark.BackgroundColor3 = color
+		selected[i] = option.on == true
+
+		local function paint(t)
+			local on = selected[i]
+			Anim.tween(button, t, {
+				BackgroundTransparency = if on then 0.8 elseif over then 0.94 else 1,
+				TextColor3 = if on or over then Theme.text else Theme.muted,
+			})
+			Anim.tween(button.Mark, t, { Size = UDim2.new(if on then 1 else 0, 0, 0, 2) })
+		end
+		Anim.hover(button, function(value)
+			over = value
+			paint(0.2)
 		end)
 		button.Activated:Connect(function()
-			select(i)
+			selected[i] = not selected[i]
+			paint(0.3)
+			updatePreview(i)
 		end)
+		paint(0)
 	end
-	select(1, true)
+	updatePreview()
 	return row
 end
 

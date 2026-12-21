@@ -6,6 +6,7 @@ local Theme = {
 	line = Color3.fromHex("#2A2C2F"),
 	text = Color3.fromHex("#E8E8E8"),
 	muted = Color3.fromHex("#9A9CA1"),
+	danger = Color3.fromHex("#E5484D"),
 	accent = Color3.fromHex("#D9D9D9"),
 }
 
