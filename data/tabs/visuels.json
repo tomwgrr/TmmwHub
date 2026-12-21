@@ -2,6 +2,11 @@
   "name": "Visuels",
   "cards": [
     { "col": 1, "title": "Joueurs", "rows": [
+      { "type": "roles", "label": "Rôle", "options": [
+        { "name": "Innocent", "color": "#4CC26B" },
+        { "name": "Sheriff", "color": "#4A90F0" },
+        { "name": "Murderer", "color": "#E5484D" }
+      ] },
       { "type": "toggle", "label": "Boîte", "on": true, "preview": "Box" },
       { "type": "toggle", "label": "Pseudo", "on": true, "preview": "PlayerName" },
       { "type": "toggle", "label": "Barre de vie", "on": true, "preview": "Health" },

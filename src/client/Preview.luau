@@ -8,6 +8,7 @@ local Theme = if env then env.Theme else require(script.Parent.Theme)
 local Preview = {}
 local state = {}
 local frame
+local roleColor -- couleur du rôle choisi, sinon celle du thème
 
 -- Chaque repère a sa propre animation d'apparition.
 local show = {
@@ -33,6 +34,20 @@ function Preview.set(name, on, instant)
 	state[name] = on
 	if frame then
 		show[name](on, if instant then 0 else 0.35)
+	end
+end
+
+local function paint(t)
+	local color = roleColor or Theme.accent
+	Anim.tween(frame.Box.Line, t, { Color = color })
+	Anim.tween(frame.Tracer, t, { BackgroundColor3 = color })
+	Anim.tween(frame.PlayerName, t, { TextColor3 = roleColor or Theme.text })
+end
+
+function Preview.setColor(color, instant)
+	roleColor = color
+	if frame then
+		paint(if instant then 0 else 0.35)
 	end
 end
 
@@ -88,8 +103,7 @@ function Preview.start(row)
 		Preview.set(name, state[name] == true, true)
 	end
 	Theme.onAccent(function()
-		frame.Box.Line.Color = Theme.accent
-		frame.Tracer.BackgroundColor3 = Theme.accent
+		paint(0)
 	end)
 
 	-- Fausse barre de vie qui varie

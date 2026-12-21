@@ -190,6 +190,17 @@ local swatch = template("TextButton", "Swatch", { Text = "", Size = O(34, 34), B
 stroke(swatch, ACCENT, "Ring").Enabled = false
 new("Frame", swatch, { Name = "Fill", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = S(1, 1), BackgroundColor3 = ACCENT })
 
+-- Sélecteur segmenté : le surlignage glisse derrière les boutons
+local roles = template("Frame", "Roles", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
+rowLabel(roles, 0, 32)
+local rolesBar = new("Frame", roles, { Name = "Bar", Position = O(1, 36), Size = U(1, -2, 0, 36), BackgroundColor3 = BG })
+stroke(rolesBar, OFF)
+local highlight = new("Frame", rolesBar, { Name = "Highlight", BackgroundTransparency = 0.8 })
+new("Frame", highlight, { Name = "Mark", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 2) })
+local rolesList = new("Frame", rolesBar, { Name = "List", Size = S(1, 1), BackgroundTransparency = 1 })
+list(rolesList, 0, { FillDirection = Enum.FillDirection.Horizontal })
+text("TextButton", T, "Role", "Rôle", 15, MED, MUTED, { Visible = false, TextXAlignment = Enum.TextXAlignment.Center })
+
 local toast = template("Frame", "Toast", { Size = O(260, 46), BackgroundTransparency = 1 })
 local inner = new("Frame", toast, { Name = "Inner", Size = O(260, 46), BackgroundColor3 = PANEL })
 stroke(inner, OFF)

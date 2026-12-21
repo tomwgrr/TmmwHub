@@ -262,6 +262,46 @@ function Rows.swatches(info, parent, data)
 	return row
 end
 
+function Rows.roles(info, parent)
+	local row = clone("Roles", parent)
+	local highlight = row.Bar.Highlight
+	local width = 1 / #info.options
+	local selected
+	local buttons = {}
+	row.Label.Text = info.label
+	highlight.Size = UDim2.fromScale(width, 1)
+
+	local function select(index, instant)
+		selected = index
+		local t = if instant then 0 else 0.35
+		local color = Color3.fromHex(info.options[index].color)
+		Anim.tween(highlight, t, { Position = UDim2.fromScale((index - 1) * width, 0), BackgroundColor3 = color })
+		Anim.tween(highlight.Mark, t, { BackgroundColor3 = color })
+		for i, button in buttons do
+			Anim.tween(button, t, { TextColor3 = if i == index then Theme.text else Theme.muted })
+		end
+		Preview.setColor(color, instant)
+	end
+
+	for i, option in info.options do
+		local button = clone("Role", row.Bar.List)
+		button.Text = option.name
+		button.LayoutOrder = i
+		button.Size = UDim2.fromScale(width, 1)
+		buttons[i] = button
+		Anim.hover(button, function(over)
+			if i ~= selected then
+				Anim.tween(button, 0.2, { TextColor3 = if over then Theme.text else Theme.muted })
+			end
+		end)
+		button.Activated:Connect(function()
+			select(i)
+		end)
+	end
+	select(1, true)
+	return row
+end
+
 function Rows.preview(_, parent)
 	local row = clone("Preview", parent)
 	Preview.start(row)
