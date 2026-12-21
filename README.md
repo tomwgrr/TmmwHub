@@ -2,9 +2,9 @@
 
 Mirage est un faux menu de triche pour Roblox : uniquement une interface, aucun effet en jeu.
 
-## Lancer partout (`loadstring`)
+## Lancer hors de Studio (`loadstring`)
 
-Depuis n'importe quel exécuteur (ou en mode Play) :
+Depuis un exécuteur. Ne marche pas dans Studio, même en mode Play : utilise l'installation ci-dessous.
 
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/tomwgrr/TmmwHub/main/loader.luau"))()
