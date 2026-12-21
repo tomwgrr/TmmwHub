@@ -1,0 +1,15 @@
+{
+  "name": "Divers",
+  "cards": [
+    { "col": 1, "title": "Confort", "rows": [
+      { "type": "toggle", "label": "Anti-inactivité", "on": true },
+      { "type": "toggle", "label": "Plein jour" },
+      { "type": "slider", "label": "Limite d'images", "min": 30, "max": 240, "value": 144, "suffix": " ips" }
+    ] },
+    { "col": 2, "title": "Interface", "rows": [
+      { "type": "toggle", "label": "Afficher les ips" },
+      { "type": "choice", "label": "Langue", "options": ["Français", "English"] },
+      { "type": "slider", "label": "Volume", "min": 0, "max": 100, "value": 50, "suffix": " %" }
+    ] }
+  ]
+}

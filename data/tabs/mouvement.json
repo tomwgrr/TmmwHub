@@ -1,0 +1,16 @@
+{
+  "name": "Mouvement",
+  "cards": [
+    { "col": 1, "title": "Déplacement", "rows": [
+      { "type": "toggle", "label": "Vitesse" },
+      { "type": "slider", "label": "Multiplicateur", "min": 1, "max": 10, "value": 2, "suffix": "x" },
+      { "type": "toggle", "label": "Saut infini" },
+      { "type": "slider", "label": "Hauteur de saut", "min": 10, "max": 200, "value": 50 }
+    ] },
+    { "col": 2, "title": "Vol", "rows": [
+      { "type": "toggle", "label": "Voler" },
+      { "type": "choice", "label": "Style", "options": ["Lent", "Normal", "Rapide"] },
+      { "type": "toggle", "label": "Traverser les murs" }
+    ] }
+  ]
+}

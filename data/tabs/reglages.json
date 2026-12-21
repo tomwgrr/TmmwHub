@@ -1,0 +1,13 @@
+{
+  "name": "Réglages",
+  "cards": [
+    { "col": 1, "title": "Apparence", "rows": [
+      { "type": "swatches", "label": "Couleur" },
+      { "type": "toggle", "label": "Liste des modules actifs", "ui": "ActiveList" },
+      { "type": "toggle", "label": "Notifications", "ui": "Toasts" }
+    ] },
+    { "col": 2, "title": "Raccourci", "rows": [
+      { "type": "key", "label": "Ouvrir ou fermer", "key": "Maj droite" }
+    ] }
+  ]
+}

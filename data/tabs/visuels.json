@@ -1,0 +1,14 @@
+{
+  "name": "Visuels",
+  "cards": [
+    { "col": 1, "title": "Joueurs", "rows": [
+      { "type": "toggle", "label": "Boîte", "on": true, "preview": "Box" },
+      { "type": "toggle", "label": "Pseudo", "on": true, "preview": "PlayerName" },
+      { "type": "toggle", "label": "Barre de vie", "on": true, "preview": "Health" },
+      { "type": "toggle", "label": "Distance", "preview": "Distance" },
+      { "type": "toggle", "label": "Ligne", "preview": "Tracer" },
+      { "type": "slider", "label": "Portée", "min": 50, "max": 2000, "value": 750, "suffix": " m" }
+    ] },
+    { "col": 2, "title": "Aperçu", "rows": [ { "type": "preview" } ] }
+  ]
+}
