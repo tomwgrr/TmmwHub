@@ -1,6 +1,6 @@
 -- Dessine l'interface dans StarterGui (mode Edit) ou dans un conteneur cible (mode standalone).
-local options = ...
-local standalone = type(options) == "table" and options.standalone == true
+local buildOptions = ...
+local standalone = type(buildOptions) == "table" and buildOptions.standalone == true
 local StarterGui = game:GetService("StarterGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 if not standalone then
@@ -215,7 +215,7 @@ text("TextLabel", preview, "PlayerName", "", 15, MED, TEXT, { AnchorPoint = V(0.
 text("TextLabel", preview, "Distance", "42 m", 14, REG, MUTED, { Position = U(0.5, 10, 0.5, 106), Size = O(60, 18) })
 
 if standalone then
-	gui.Parent = options.parent
+	gui.Parent = buildOptions.parent
 	return gui
 end
 
