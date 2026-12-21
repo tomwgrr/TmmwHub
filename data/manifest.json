@@ -1,6 +1,6 @@
 {
   "name": "Mirage",
-  "version": "1.0",
+  "version": "2.0",
   "theme": "theme.json",
   "tabs": ["tabs/visee.json", "tabs/visuels.json", "tabs/mouvement.json", "tabs/divers.json", "tabs/reglages.json"]
 }

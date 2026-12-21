@@ -1,12 +1,17 @@
--- À lancer une fois en mode Edit : dessine l'interface dans StarterGui.
+-- Dessine l'interface dans StarterGui (mode Edit, lancé par install.luau).
 local StarterGui = game:GetService("StarterGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 assert(not StarterGui:FindFirstChild("Mirage"), "StarterGui.Mirage existe déjà")
 
 local hex = Color3.fromHex
-local BG, PANEL, CARD, OFF = hex("#18191B"), hex("#131416"), hex("#1F2023"), hex("#3A3C40")
-local SAND, MUTED, ACCENT = hex("#E8E8E8"), hex("#9A9CA1"), hex("#D9D9D9")
-local U, C = UDim2.new, Vector2.new(0.5, 0.5)
+local BG, PANEL, CARD = hex("#18191B"), hex("#131416"), hex("#1F2023")
+local OFF, LINE = hex("#3A3C40"), hex("#2A2C2F")
+local TEXT, MUTED, ACCENT = hex("#E8E8E8"), hex("#9A9CA1"), hex("#D9D9D9")
+local U, O, S = UDim2.new, UDim2.fromOffset, UDim2.fromScale
+local V = Vector2.new
+local CENTER = V(0.5, 0.5)
+local BOLD, MED, REG = Enum.FontWeight.SemiBold, Enum.FontWeight.Medium, Enum.FontWeight.Regular
+local WIDTH, HEIGHT, SIDE, HEAD = 820, 520, 190, 60
 
 local function new(class, parent, props)
 	local object = Instance.new(class)
@@ -23,7 +28,7 @@ local function new(class, parent, props)
 	return object
 end
 local function text(class, parent, name, content, size, weight, color, props)
-	local label = new(class, parent, {
+	local label = new(class, nil, {
 		Name = name, Text = content, TextSize = size, TextColor3 = color,
 		FontFace = Font.fromName("BuilderSans", weight), BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -31,6 +36,7 @@ local function text(class, parent, name, content, size, weight, color, props)
 	for key, value in props or {} do
 		label[key] = value
 	end
+	label.Parent = parent
 	return label
 end
 local function list(parent, gap, props)
@@ -41,131 +47,168 @@ local function list(parent, gap, props)
 end
 local function pad(parent, x, y)
 	new("UIPadding", parent, {
+		Name = "Pad",
 		PaddingLeft = UDim.new(0, x), PaddingRight = UDim.new(0, x),
 		PaddingTop = UDim.new(0, y), PaddingBottom = UDim.new(0, y),
 	})
 end
-local BOLD, SEMI, MED = Enum.FontWeight.SemiBold, Enum.FontWeight.Medium, Enum.FontWeight.Regular
-local CENTER, RIGHT = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
+local function stroke(parent, color, name)
+	return new("UIStroke", parent, {
+		Name = name or "Line", Color = color, Thickness = 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Miter,
+	})
+end
 
 local gui = new("ScreenGui", nil, { Name = "Mirage", ResetOnSpawn = false, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
 
--- Fenêtre
-local window = new("Frame", gui, { Name = "Window", AnchorPoint = C, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(780, 500), BackgroundColor3 = BG, Active = true })
+-- Hors fenêtre (dessiné derrière elle)
+local active = new("Frame", gui, { Name = "ActiveList", Visible = false, AnchorPoint = V(1, 0), Position = U(1, 0, 0, 12), Size = O(240, 400), BackgroundTransparency = 1 })
+list(active, 2)
+local toasts = new("Frame", gui, { Name = "Toasts", Visible = false, ZIndex = 3, AnchorPoint = V(1, 1), Position = U(1, -16, 1, -16), Size = O(260, 400), BackgroundTransparency = 1 })
+list(toasts, 8, { VerticalAlignment = Enum.VerticalAlignment.Bottom })
+
+-- Fenêtre : Window change de taille, Shell découpe, Body garde sa taille fixe
+local window = new("Frame", gui, { Name = "Window", ZIndex = 2, AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = O(WIDTH, HEIGHT), BackgroundTransparency = 1 })
 new("UIScale", window, { Name = "Scale" })
-new("UIStroke", window, { Color = OFF, Thickness = 1 })
-
-local side = new("Frame", window, { Name = "Sidebar", Position = UDim2.fromOffset(10, 10), Size = U(0, 180, 1, -20), BackgroundColor3 = PANEL })
-text("TextLabel", side, "Title", "Mirage", 18, BOLD, SAND, { Position = UDim2.fromOffset(24, 16), Size = U(1, -40, 0, 22) })
-text("TextLabel", side, "Version", "Version 1.0", 13, MED, MUTED, { Position = UDim2.fromOffset(24, 38), Size = U(1, -40, 0, 16) })
-local tabs = new("Frame", side, { Name = "Tabs", Position = UDim2.fromOffset(10, 76), Size = U(1, -20, 1, -130), BackgroundTransparency = 1 })
-list(tabs, 4)
-text("TextLabel", side, "Notice", "Interface sans effet en jeu", 13, MED, MUTED, { AnchorPoint = Vector2.new(0, 1), Position = U(0, 16, 1, -12), Size = U(1, -32, 0, 34), TextWrapped = true })
-
-local header = new("Frame", window, { Name = "Header", Position = UDim2.fromOffset(206, 10), Size = U(1, -216, 0, 62), BackgroundTransparency = 1, Active = true })
-new("UIDragDetector", header, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
-text("TextLabel", header, "Title", "", 22, BOLD, SAND, { Position = UDim2.fromOffset(4, 12), Size = U(1, -60, 0, 30) })
-text("TextLabel", header, "Desc", "", 14, MED, MUTED, { Position = UDim2.fromOffset(4, 42), Size = U(1, -60, 0, 18) })
-local close = text("TextButton", header, "Close", "", 14, BOLD, SAND, { AnchorPoint = Vector2.new(1, 0), Position = U(1, -2, 0, 8), Size = UDim2.fromOffset(38, 38), BackgroundColor3 = CARD, BackgroundTransparency = 0 })
-for _, angle in { 45, -45 } do
-	local line = new("Frame", close, { Name = "Line", AnchorPoint = C, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 2), Rotation = angle, BackgroundColor3 = SAND })
+for i = 1, 10 do
+	new("Frame", window, { Name = "Shadow" .. i, AnchorPoint = CENTER, Position = U(0.5, 0, 0.5, 5), Size = U(1, i * 4, 1, i * 4), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.97 })
 end
-new("Frame", window, { Name = "Pages", Position = UDim2.fromOffset(206, 82), Size = U(1, -216, 1, -92), BackgroundTransparency = 1 })
+local shell = new("Frame", window, { Name = "Shell", Size = S(1, 1), BackgroundColor3 = BG, ClipsDescendants = true, Active = true })
+stroke(shell, OFF)
+local body = new("Frame", shell, { Name = "Body", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = O(WIDTH, HEIGHT), BackgroundTransparency = 1 })
 
--- Hors fenêtre
-local open = text("TextButton", gui, "OpenButton", "Mirage", 16, BOLD, SAND, { AnchorPoint = Vector2.new(0.5, 0), Position = U(0.5, 0, 0, 10), Size = UDim2.fromOffset(110, 44), BackgroundColor3 = CARD, BackgroundTransparency = 0, TextXAlignment = CENTER, Visible = false })
-local active = new("Frame", gui, { Name = "ActiveList", Visible = false, AnchorPoint = Vector2.new(1, 0), Position = U(1, -16, 0, 12), Size = UDim2.fromOffset(220, 300), BackgroundTransparency = 1 })
-list(active, 2, { HorizontalAlignment = Enum.HorizontalAlignment.Right })
-local toasts = new("Frame", gui, { Name = "Toasts", Visible = false, AnchorPoint = Vector2.new(1, 1), Position = U(1, -16, 1, -16), Size = UDim2.fromOffset(300, 300), BackgroundTransparency = 1 })
-list(toasts, 8, { HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Bottom })
+-- Colonne de gauche
+local side = new("Frame", body, { Name = "Sidebar", Size = U(0, SIDE, 1, 0), BackgroundColor3 = PANEL })
+new("Frame", side, { Name = "Divider", AnchorPoint = V(1, 0), Position = S(1, 0), Size = U(0, 1, 1, 0), BackgroundColor3 = LINE })
+text("TextLabel", side, "Title", "Mirage", 20, BOLD, TEXT, { Position = O(20, 14), Size = U(1, -40, 0, 22) })
+text("TextLabel", side, "Version", "", 13, REG, MUTED, { Position = O(20, 36), Size = U(1, -40, 0, 16) })
+local search = text("TextBox", side, "Search", "", 15, REG, TEXT, { Position = O(11, 70), Size = U(1, -22, 0, 34), PlaceholderText = "Rechercher", PlaceholderColor3 = MUTED, BackgroundColor3 = BG, BackgroundTransparency = 0, ClearTextOnFocus = false, ClipsDescendants = true })
+stroke(search, OFF)
+pad(search, 10, 0)
+local indicator = new("Frame", side, { Name = "Indicator", Visible = false, Position = O(10, 118), Size = U(1, -20, 0, 40), BackgroundColor3 = CARD })
+new("Frame", indicator, { Name = "Mark", Size = U(0, 2, 1, 0), BackgroundColor3 = ACCENT })
+local tabs = new("Frame", side, { Name = "Tabs", Position = O(10, 118), Size = U(1, -20, 1, -190), BackgroundTransparency = 1 })
+list(tabs, 4)
+new("Frame", side, { Name = "FooterLine", AnchorPoint = V(0, 1), Position = U(0, 0, 1, -60), Size = U(1, 0, 0, 1), BackgroundColor3 = LINE })
+new("ImageLabel", side, { Name = "Avatar", AnchorPoint = V(0, 1), Position = U(0, 12, 1, -12), Size = O(36, 36), BackgroundColor3 = CARD })
+text("TextLabel", side, "PlayerName", "", 15, MED, TEXT, { AnchorPoint = V(0, 1), Position = U(0, 58, 1, -30), Size = U(1, -66, 0, 18), TextTruncate = Enum.TextTruncate.AtEnd })
+text("TextLabel", side, "Notice", "Sans effet en jeu", 13, REG, MUTED, { AnchorPoint = V(0, 1), Position = U(0, 58, 1, -13), Size = U(1, -66, 0, 16) })
+
+-- En-tête
+local header = new("Frame", body, { Name = "Header", Position = O(SIDE, 0), Size = U(1, -SIDE, 0, HEAD), BackgroundTransparency = 1, Active = true })
+new("UIDragDetector", header, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
+text("TextLabel", header, "Title", "", 22, BOLD, TEXT, { Position = O(20, 0), Size = U(1, -90, 1, 0) })
+text("TextButton", header, "Close", "×", 26, REG, MUTED, { AnchorPoint = V(1, 0.5), Position = U(1, -12, 0.5, 0), Size = O(38, 38), BackgroundColor3 = CARD, TextXAlignment = Enum.TextXAlignment.Center })
+new("Frame", header, { Name = "Divider", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 1), BackgroundColor3 = LINE })
+local progress = new("Frame", header, { Name = "Progress", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 2), BackgroundTransparency = 1, ClipsDescendants = true })
+new("Frame", progress, { Name = "Fill", Position = S(-0.3, 0), Size = S(0.3, 1), BackgroundColor3 = ACCENT })
+
+-- Pages, et voile qui sert au fondu entre deux onglets
+local pages = new("Frame", body, { Name = "Pages", Position = O(SIDE + 16, HEAD + 14), Size = U(1, -SIDE - 26, 1, -HEAD - 14), BackgroundTransparency = 1, ClipsDescendants = true })
+text("TextLabel", pages, "Empty", "Aucun résultat", 16, REG, MUTED, { Visible = false, Size = U(1, 0, 0, 80), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center })
+new("Frame", body, { Name = "Veil", ZIndex = 2, Position = pages.Position, Size = pages.Size, BackgroundColor3 = BG, BackgroundTransparency = 1 })
+
+local open = text("TextButton", gui, "OpenButton", "Mirage", 16, BOLD, TEXT, { AnchorPoint = V(0.5, 0), Position = U(0.5, 0, 0, -130), Size = O(120, 44), BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center })
+stroke(open, OFF)
 
 -- Modèles clonés par le client
 local T = new("Folder", gui, { Name = "Templates" })
 local function template(class, name, props)
-	local object = new(class, T, { Name = name, Visible = false })
+	local object = new(class, nil, { Name = name, Visible = false })
 	for key, value in props or {} do
 		object[key] = value
 	end
+	object.Parent = T
 	return object
 end
-local function rowLabel(row)
-	text("TextLabel", row, "Label", "Option", 15, SEMI, SAND, { Size = U(1, -60, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
-end
 
-local tab = text("TextButton", T, "Tab", "Onglet", 16, SEMI, MUTED, { Size = U(1, 0, 0, 44), Visible = false })
+local tab = text("TextButton", T, "Tab", "Onglet", 16, MED, MUTED, { Visible = false, Size = U(1, 0, 0, 40) })
 pad(tab, 14, 0)
+text("TextLabel", tab, "Count", "", 13, REG, MUTED, { AnchorPoint = V(1, 0), Position = S(1, 0), Size = U(0, 24, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
 
-local page = template("ScrollingFrame", "Page", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 4, ScrollBarImageColor3 = OFF, ScrollingDirection = Enum.ScrollingDirection.Y })
+local page = template("ScrollingFrame", "Page", { Size = S(1, 1), BackgroundTransparency = 1, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = OFF, ScrollingDirection = Enum.ScrollingDirection.Y })
 for i = 1, 2 do
-	local col = new("Frame", page, { Name = "Col" .. i, Position = U((i - 1) * 0.5, (i - 1) * 5, 0, 0), Size = U(0.5, -5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
-	list(col, 10)
+	local column = new("Frame", page, { Name = "Col" .. i, Position = U((i - 1) * 0.5, 1, 0, 1), Size = U(0.5, -11, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
+	list(column, 12)
+	new("UIPadding", column, { PaddingBottom = UDim.new(0, 16) })
 end
 
 local card = template("Frame", "Card", { Size = U(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = CARD })
-pad(card, 14, 12)
-list(card, 4)
-text("TextLabel", card, "Title", "Carte", 14, SEMI, MUTED, { Size = U(1, 0, 0, 20), LayoutOrder = 0 })
+stroke(card, LINE)
+pad(card, 14, 10)
+list(card, 2)
+text("TextLabel", card, "Title", "Carte", 14, REG, MUTED, { Size = U(1, 0, 0, 24) })
+
+local function rowLabel(row, reserved, height)
+	text("TextLabel", row, "Label", "Option", 16, REG, TEXT, { Size = U(1, -reserved, 0, height), TextTruncate = Enum.TextTruncate.AtEnd })
+end
 
 local toggle = template("TextButton", "Toggle", { Text = "", Size = U(1, 0, 0, 40), BackgroundTransparency = 1 })
-rowLabel(toggle)
-local track = new("Frame", toggle, { Name = "Track", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(42, 24), BackgroundColor3 = OFF })
-new("Frame", track, { Name = "Knob", AnchorPoint = Vector2.new(0, 0.5), Position = U(0, 3, 0.5, 0), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = SAND })
+new("Frame", toggle, { Name = "Hover", Position = O(-14, 0), Size = U(1, 28, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1 })
+rowLabel(toggle, 52, 40)
+local track = new("Frame", toggle, { Name = "Track", AnchorPoint = V(1, 0.5), Position = S(1, 0.5), Size = O(40, 22), BackgroundColor3 = OFF })
+new("Frame", track, { Name = "Knob", AnchorPoint = V(0, 0.5), Position = U(0, 3, 0.5, 0), Size = O(16, 16), BackgroundColor3 = TEXT })
 
-local slider = template("Frame", "Slider", { Size = U(1, 0, 0, 54), BackgroundTransparency = 1 })
-text("TextLabel", slider, "Label", "Curseur", 15, SEMI, SAND, { Position = UDim2.fromOffset(0, 4), Size = U(1, -80, 0, 22) })
-text("TextLabel", slider, "Value", "0", 14, SEMI, MUTED, { AnchorPoint = Vector2.new(1, 0), Position = U(1, 0, 0, 4), Size = UDim2.fromOffset(80, 22), TextXAlignment = RIGHT })
-local hit = new("Frame", slider, { Name = "Hit", Position = UDim2.fromOffset(0, 26), Size = U(1, 0, 0, 28), BackgroundTransparency = 1, Active = true })
+local slider = template("Frame", "Slider", { Size = U(1, 0, 0, 58), BackgroundTransparency = 1 })
+rowLabel(slider, 84, 32)
+text("TextBox", slider, "Value", "0", 15, REG, MUTED, { AnchorPoint = V(1, 0), Position = S(1, 0), Size = O(80, 32), TextXAlignment = Enum.TextXAlignment.Right, ClearTextOnFocus = false })
+local hit = new("Frame", slider, { Name = "Hit", Position = O(0, 28), Size = U(1, 0, 0, 28), BackgroundTransparency = 1, Active = true })
 new("UIDragDetector", hit, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
-local bar = new("Frame", hit, { Name = "Bar", AnchorPoint = Vector2.new(0, 0.5), Position = U(0, 8, 0.5, 0), Size = U(1, -16, 0, 6), BackgroundColor3 = OFF })
-new("Frame", bar, { Name = "Fill", Size = UDim2.fromScale(0.5, 1), BackgroundColor3 = ACCENT })
-new("Frame", bar, { Name = "Knob", AnchorPoint = C, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(6, 16), BackgroundColor3 = SAND })
+local bar = new("Frame", hit, { Name = "Bar", AnchorPoint = V(0, 0.5), Position = U(0, 3, 0.5, 0), Size = U(1, -6, 0, 4), BackgroundColor3 = OFF })
+new("Frame", bar, { Name = "Fill", Size = S(0.5, 1), BackgroundColor3 = ACCENT })
+new("Frame", bar, { Name = "Knob", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = O(6, 14), BackgroundColor3 = TEXT })
 
-local function chipRow(name, class, child)
-	local row = template("Frame", name, { Size = U(1, 0, 0, 44), BackgroundTransparency = 1 })
-	rowLabel(row)
-	row.Label.Size = U(1, -132, 1, 0)
-	local chip = text(class, row, child, "Choix", 14, SEMI, SAND, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(122, 34), BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = CENTER })
-end
-chipRow("Choice", "TextButton", "Pick")
-chipRow("Key", "TextLabel", "Cap")
+local choice = template("Frame", "Choice", { Size = U(1, 0, 0, 44), BackgroundTransparency = 1, ClipsDescendants = true })
+rowLabel(choice, 146, 44)
+local pick = text("TextButton", choice, "Pick", "", 15, REG, TEXT, { AnchorPoint = V(1, 0), Position = U(1, -1, 0, 6), Size = O(136, 32), BackgroundColor3 = BG, BackgroundTransparency = 0 })
+stroke(pick, OFF)
+pad(pick, 10, 0)
+local sign = new("Frame", pick, { Name = "Sign", AnchorPoint = V(1, 0.5), Position = S(1, 0.5), Size = O(9, 9), BackgroundTransparency = 1 })
+new("Frame", sign, { Name = "Horizontal", Position = O(0, 4), Size = O(9, 1), BackgroundColor3 = MUTED })
+new("Frame", sign, { Name = "Vertical", AnchorPoint = V(0, 0.5), Position = O(4, 4), Size = O(1, 9), BackgroundColor3 = MUTED })
+local options = new("Frame", choice, { Name = "Options", AnchorPoint = V(1, 0), Position = U(1, -1, 0, 46), Size = O(136, 90), BackgroundColor3 = BG })
+stroke(options, OFF)
+list(options, 0)
+local option = text("TextButton", T, "Option", "Choix", 15, REG, MUTED, { Visible = false, Size = U(1, 0, 0, 30), BackgroundColor3 = LINE })
+pad(option, 10, 0)
+new("Frame", option, { Name = "Mark", AnchorPoint = V(0, 0.5), Position = U(0, -10, 0.5, 0), Size = O(2, 0), BackgroundColor3 = ACCENT })
 
-local swatches = template("Frame", "Swatches", { Size = U(1, 0, 0, 76), BackgroundTransparency = 1 })
-text("TextLabel", swatches, "Label", "Couleur", 15, SEMI, SAND, { Position = UDim2.fromOffset(0, 4), Size = U(1, 0, 0, 22) })
-local swatchList = new("Frame", swatches, { Name = "List", Position = UDim2.fromOffset(3, 32), Size = U(1, -3, 0, 36), BackgroundTransparency = 1 })
-list(swatchList, 12, { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center })
-local swatch = template("TextButton", "Swatch", { Text = "", Size = UDim2.fromOffset(32, 32) })
-new("UIStroke", swatch, { Name = "Ring", Color = SAND, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Enabled = false })
+local key = template("Frame", "Key", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
+rowLabel(key, 0, 36)
+local cap = text("TextButton", key, "Cap", "", 15, REG, TEXT, { Position = O(1, 38), Size = U(1, -2, 0, 36), BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center })
+stroke(cap, OFF)
 
-local toast = template("Frame", "Toast", { Size = UDim2.fromOffset(240, 38), BackgroundColor3 = PANEL })
-new("UIScale", toast, { Name = "Scale" })
-text("TextLabel", toast, "Label", "Message", 14, SEMI, SAND, { Position = UDim2.fromOffset(14, 0), Size = U(1, -28, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+local swatches = template("Frame", "Swatches", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
+rowLabel(swatches, 0, 32)
+local swatchList = new("Frame", swatches, { Name = "List", Position = O(1, 36), Size = U(1, -2, 0, 34), BackgroundTransparency = 1 })
+list(swatchList, 10, { FillDirection = Enum.FillDirection.Horizontal })
+local swatch = template("TextButton", "Swatch", { Text = "", Size = O(34, 34), BackgroundTransparency = 1 })
+stroke(swatch, ACCENT, "Ring").Enabled = false
+new("Frame", swatch, { Name = "Fill", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = S(1, 1), BackgroundColor3 = ACCENT })
 
-local item = text("TextLabel", T, "ActiveItem", "Module", 14, SEMI, SAND, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 26), BackgroundColor3 = PANEL, BackgroundTransparency = 0.15, Visible = false })
-pad(item, 10, 0)
+local toast = template("Frame", "Toast", { Size = O(260, 46), BackgroundTransparency = 1 })
+local inner = new("Frame", toast, { Name = "Inner", Size = O(260, 46), BackgroundColor3 = PANEL })
+stroke(inner, OFF)
+text("TextLabel", inner, "Label", "", 15, MED, TEXT, { Position = O(14, 0), Size = U(1, -110, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+text("TextLabel", inner, "State", "", 14, REG, MUTED, { AnchorPoint = V(1, 0), Position = U(1, -14, 0, 0), Size = U(0, 80, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
+new("Frame", inner, { Name = "Time", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 2), BackgroundColor3 = ACCENT })
 
--- Aperçu : un petit personnage dessiné avec des Frames
-local preview = template("Frame", "Preview", { Size = U(1, 0, 0, 270), BackgroundColor3 = BG, ClipsDescendants = true })
-local function shape(name, x, y, w, h, color)
-	local frame = new("Frame", preview, { Name = name, AnchorPoint = Vector2.new(0.5, 0), Position = U(0.5, x, 0, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = color })
-	return frame
-end
-shape("Ground", 0, 222, 130, 14, PANEL)
-shape("LegL", -15, 160, 28, 68, hex("#55575C"))
-shape("LegR", 15, 160, 28, 68, hex("#4C4E53"))
-shape("ArmL", -44, 94, 26, 66, hex("#8A8C91"))
-shape("ArmR", 44, 94, 26, 66, hex("#7D7F84"))
-shape("Torso", 0, 92, 60, 72, hex("#696B70"))
-shape("Head", 0, 48, 42, 42, hex("#8A8C91"))
-shape("EyeL", -8, 64, 5, 8, PANEL)
-shape("EyeR", 8, 64, 5, 8, PANEL)
-local box = shape("Box", 0, 40, 132, 194, SAND)
-box.BackgroundTransparency = 1
-new("UIStroke", box, { Name = "Line", Color = ACCENT, Thickness = 2 })
-local health = shape("Health", -76, 40, 6, 194, PANEL)
-new("Frame", health, { Name = "Fill", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.72), BackgroundColor3 = hex("#C4C4C4") })
-shape("Tracer", 0, 234, 2, 36, ACCENT)
-text("TextLabel", preview, "PlayerName", "Mannequin", 14, BOLD, SAND, { AnchorPoint = Vector2.new(0.5, 0), Position = U(0.5, 0, 0, 16), Size = UDim2.fromOffset(140, 18), TextXAlignment = CENTER })
-text("TextLabel", preview, "Distance", "42 m", 14, SEMI, SAND, { Position = U(0.5, 12, 0, 240), Size = UDim2.fromOffset(60, 18) })
+local item = template("Frame", "ActiveItem", { Size = U(1, 0, 0, 26), BackgroundTransparency = 1 })
+local itemLabel = text("TextLabel", item, "Label", "Module", 15, REG, TEXT, { AnchorPoint = V(1, 0), Position = S(1, 0), AutomaticSize = Enum.AutomaticSize.X, Size = O(0, 26), BackgroundColor3 = PANEL, BackgroundTransparency = 0.2 })
+pad(itemLabel, 12, 0)
+
+-- Aperçu : l'avatar est ajouté dans View.World par le module Preview
+local preview = template("Frame", "Preview", { Size = U(1, 0, 0, 290), BackgroundColor3 = BG, ClipsDescendants = true })
+local view = new("ViewportFrame", preview, { Name = "View", Size = S(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, Active = true, Ambient = hex("#A0A0A0"), LightColor = hex("#FFFFFF"), LightDirection = Vector3.new(-1, -1, 1) })
+new("WorldModel", view, { Name = "World" })
+new("UIDragDetector", view, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
+local box = new("Frame", preview, { Name = "Box", AnchorPoint = CENTER, Position = S(0.5, 0.5), Size = O(130, 200), BackgroundTransparency = 1 })
+stroke(box, ACCENT)
+local health = new("Frame", preview, { Name = "Health", AnchorPoint = V(0.5, 1), Position = U(0.5, -73, 0.5, 100), Size = O(4, 200), BackgroundColor3 = OFF })
+new("Frame", health, { Name = "Fill", AnchorPoint = V(0, 1), Position = S(0, 1), Size = S(1, 0.72), BackgroundColor3 = TEXT })
+new("Frame", preview, { Name = "Tracer", AnchorPoint = V(0.5, 1), Position = S(0.5, 1), Size = O(1, 45), BackgroundColor3 = ACCENT })
+text("TextLabel", preview, "PlayerName", "", 15, MED, TEXT, { AnchorPoint = V(0.5, 1), Position = U(0.5, 0, 0.5, -106), Size = O(200, 20), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
+text("TextLabel", preview, "Distance", "42 m", 14, REG, MUTED, { Position = U(0.5, 10, 0.5, 106), Size = O(60, 18) })
 
 -- Raccourci clavier et liaison client-serveur
 local context = new("InputContext", ReplicatedStorage, { Name = "MirageInput" })

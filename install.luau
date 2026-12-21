@@ -11,7 +11,11 @@ local function get(path)
 	return HttpService:GetAsync(BASE .. path, true)
 end
 local build = assert(loadstring(get("src/build.luau"), "build.luau"))
-local clientSource = get("src/MirageClient.client.luau")
+local clientSource = get("src/client/init.client.luau")
+local modules = {}
+for _, name in { "Anim", "Theme", "Window", "Notify", "Preview", "Rows" } do
+	modules[name] = get("src/client/" .. name .. ".luau")
+end
 local serverSource = get("src/MirageLoader.server.luau")
 
 for parent, names in {
@@ -32,6 +36,12 @@ local gui = build()
 local client = Instance.new("LocalScript")
 client.Name = "MirageClient"
 client.Source = clientSource
+for name, source in modules do
+	local module = Instance.new("ModuleScript")
+	module.Name = name
+	module.Source = source
+	module.Parent = client
+end
 client.Parent = gui
 
 local server = Instance.new("Script")
