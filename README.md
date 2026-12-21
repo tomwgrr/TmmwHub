@@ -28,8 +28,9 @@ Si `install.luau` est lancé en jeu ou via un exécuteur, il bascule automatique
 - `install.luau` : télécharge le code et l'installe dans la place (mode Edit) ou délègue à `loader.luau`
 - `src/build.luau` : dessine l'interface dans StarterGui
 - `src/MirageLoader.server.luau` : télécharge les JSON au lancement du jeu (serveur)
+- `src/MirageConfigs.server.luau` : garde les configs de chaque joueur (DataStore, une fois le jeu publié)
 - `src/client/init.client.luau` : construit les onglets, gère la navigation et la recherche (client)
-- `src/client/Rows.luau` : interrupteurs, curseurs, menus déroulants, touche, couleurs
+- `src/client/Rows.luau` : interrupteurs, curseurs, menus déroulants, touches, couleurs, gestion des configs
 - `src/client/Window.luau` : ouverture, fermeture et déplacement
 - `src/client/Preview.luau` : avatar 3D et repères
 - `src/client/Notify.luau` : notifications et liste des modules actifs
@@ -42,6 +43,6 @@ Si `install.luau` est lancé en jeu ou via un exécuteur, il bascule automatique
 
 Crée un fichier dans `data/tabs/` et ajoute son chemin dans `manifest.json`. Aucune réinstallation n'est nécessaire.
 
-Types de ligne : `toggle`, `slider`, `choice`, `key`, `swatches`, `roles`, `preview`.
+Types de ligne : `toggle`, `slider`, `choice`, `key`, `swatches`, `roles`, `button`, `note`, `configList`, `configEdit`, `preview`.
 
 GitHub garde les fichiers en cache environ 5 minutes : une modification peut mettre un peu de temps à apparaître.

@@ -124,6 +124,7 @@ local function build(data)
 			for position, rowInfo in cardInfo.rows do
 				local builder = Rows[rowInfo.type]
 				if builder then
+					rowInfo.id = rowInfo.id or (info.name .. "/" .. tostring(rowInfo.label or rowInfo.type))
 					local row = builder(rowInfo, frame, data)
 					row.LayoutOrder = position
 					table.insert(card.rows, { row = row, text = normalize((rowInfo.label or "") .. " " .. cardInfo.title) })
@@ -143,6 +144,7 @@ local function build(data)
 
 	sidebar.Indicator.Visible = true
 	selectTab(1)
+	task.spawn(Rows.ready)
 	local box = sidebar.Search
 	box:GetPropertyChangedSignal("Text"):Connect(function()
 		search(box.Text)

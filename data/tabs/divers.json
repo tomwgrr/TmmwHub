@@ -6,10 +6,15 @@
       { "type": "toggle", "label": "Plein jour" },
       { "type": "slider", "label": "Limite d'images", "min": 30, "max": 240, "value": 144, "suffix": " ips" }
     ] },
-    { "col": 2, "title": "Interface", "rows": [
+    { "col": 1, "title": "Interface", "rows": [
       { "type": "toggle", "label": "Afficher les ips" },
       { "type": "choice", "label": "Langue", "options": ["Français", "English"] },
       { "type": "slider", "label": "Volume", "min": 0, "max": 100, "value": 50, "suffix": " %" }
+    ] },
+    { "col": 2, "title": "Chat", "rows": [
+      { "type": "toggle", "label": "Révéler les rôles", "id": "rolechat" },
+      { "type": "choice", "label": "Révéler", "options": ["Murderer", "Sheriff", "Les deux"] },
+      { "type": "button", "label": "Envoyer dans le chat", "id": "sendroles" }
     ] }
   ]
 }

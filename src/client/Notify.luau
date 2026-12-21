@@ -8,14 +8,14 @@ local templates = gui:WaitForChild("Templates")
 local Notify = {}
 local LIFETIME = 2.2
 
-function Notify.toast(name, on)
+function Notify.toast(name, on, stateText)
 	if not gui.Toasts.Visible then
 		return
 	end
 	local item = templates.Toast:Clone()
 	local inner = item.Inner
 	inner.Label.Text = name
-	inner.State.Text = if on then "Activé" else "Désactivé"
+	inner.State.Text = stateText or if on then "Activé" else "Désactivé"
 	inner.Time.BackgroundColor3 = Theme.accent
 	inner.Position = UDim2.new(1, 40, 0, 0)
 	item.Visible = true

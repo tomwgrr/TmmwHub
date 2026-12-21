@@ -42,11 +42,12 @@ for _, name in { "Anim", "Theme", "Window", "Notify", "Preview", "Rows" } do
 	modules[name] = get("src/client/" .. name .. ".luau")
 end
 local serverSource = get("src/MirageLoader.server.luau")
+local configsSource = get("src/MirageConfigs.server.luau")
 
 for parent, names in {
 	[StarterGui] = { "Mirage" },
-	[ServerScriptService] = { "MirageLoader" },
-	[ReplicatedStorage] = { "MirageInput", "MirageGetData" },
+	[ServerScriptService] = { "MirageLoader", "MirageConfigs" },
+	[ReplicatedStorage] = { "MirageInput", "MirageGetData", "MirageConfigs" },
 } do
 	for _, name in names do
 		local old = parent:FindFirstChild(name)
@@ -74,5 +75,10 @@ server.Name = "MirageLoader"
 server.Source = serverSource
 server:SetAttribute("BaseUrl", BASE .. "data/")
 server.Parent = ServerScriptService
+
+local configs = Instance.new("Script")
+configs.Name = "MirageConfigs"
+configs.Source = configsSource
+configs.Parent = ServerScriptService
 
 print("[Mirage] Installé. Lance le jeu pour voir le menu.")

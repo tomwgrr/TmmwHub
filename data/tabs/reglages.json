@@ -6,8 +6,14 @@
       { "type": "toggle", "label": "Liste des modules actifs", "ui": "ActiveList" },
       { "type": "toggle", "label": "Notifications", "ui": "Toasts" }
     ] },
-    { "col": 2, "title": "Raccourci", "rows": [
-      { "type": "key", "label": "Ouvrir ou fermer", "key": "Maj droite" }
+    { "col": 2, "title": "Touches", "rows": [
+      { "type": "key", "label": "Ouvrir ou fermer", "action": "menu", "key": "RightShift" },
+      { "type": "key", "label": "Auto farm", "action": "autofarm" },
+      { "type": "key", "label": "Gun ESP", "action": "gunesp" },
+      { "type": "key", "label": "Grab gun", "action": "grabgun", "key": "G" },
+      { "type": "key", "label": "Auto grab gun", "action": "autograb" },
+      { "type": "key", "label": "Révéler les rôles", "action": "rolechat" },
+      { "type": "note", "text": "Clique puis appuie sur une touche. Retour arrière l'enlève, Échap annule." }
     ] }
   ]
 }

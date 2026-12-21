@@ -11,6 +11,9 @@ local gui = if env then env.gui else script.Parent.Parent
 local templates = gui:WaitForChild("Templates")
 local Rows = {}
 
+-- Réglages enregistrables : [id] = { get, set, trigger }. L'id vient du JSON ou de « Onglet/Libellé ».
+local items = {}
+
 local function clone(name, parent)
 	local copy = templates[name]:Clone()
 	copy.Visible = true
@@ -62,14 +65,28 @@ function Rows.toggle(info, parent)
 	row.MouseLeave:Connect(function()
 		setHeld(false)
 	end)
-	row.Activated:Connect(function()
+	local function press()
 		on, held = not on, false
 		paint()
 		apply()
 		Notify.toast(info.label, on)
-	end)
+	end
+	row.Activated:Connect(press)
 	Theme.onAccent(paint)
 	apply(true)
+	items[info.id] = {
+		trigger = press,
+		get = function()
+			return on
+		end,
+		set = function(value)
+			if on ~= (value == true) then
+				on = value == true
+				paint()
+				apply()
+			end
+		end,
+	}
 	return row
 end
 
@@ -137,6 +154,14 @@ function Rows.slider(info, parent)
 		paintRisk(0)
 	end)
 	set(value, 0)
+	items[info.id] = {
+		get = function()
+			return value
+		end,
+		set = function(new)
+			set(tonumber(new) or info.value, 0.35)
+		end,
+	}
 	return row
 end
 
@@ -197,35 +222,93 @@ function Rows.choice(info, parent)
 		setOpen(not isOpen)
 	end)
 	Theme.onAccent(paint)
+	items[info.id] = {
+		get = function()
+			return info.options[selected]
+		end,
+		set = function(value)
+			selected = table.find(info.options, value) or 1
+			pick.Text = info.options[selected]
+			paint()
+		end,
+	}
 	return row
 end
+
+-- Touches ---------------------------------------------------------------
+
+local KEY_NAMES = { RightShift = "Maj droite", LeftShift = "Maj gauche", RightControl = "Ctrl droite", LeftControl = "Ctrl gauche", LeftAlt = "Alt gauche", RightAlt = "Alt droite", Space = "Espace", Return = "Entrée", None = "Aucune" }
+local binds = {} -- [action] = { key, set }
+local listening = false
+
+-- La touche du menu est gérée par init.client.luau, on ne fait que la changer ici.
+local function setMenuKey(keyCode)
+	if env then
+		env.keybind.keyCode = keyCode
+	else
+		ReplicatedStorage:WaitForChild("MirageInput").ToggleMenu.Keyboard.KeyCode = keyCode
+	end
+end
+local function setMenuEnabled(value)
+	if env then
+		env.keybind.enabled = value
+	else
+		ReplicatedStorage:WaitForChild("MirageInput").Enabled = value
+	end
+end
+
+local keyConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed or listening or input.UserInputType ~= Enum.UserInputType.Keyboard then
+		return
+	end
+	for action, bind in binds do
+		if action ~= "menu" and bind.key == input.KeyCode and items[action] then
+			items[action].trigger()
+		end
+	end
+end)
+gui.Destroying:Connect(function()
+	keyConnection:Disconnect()
+end)
 
 function Rows.key(info, parent)
 	local row = clone("Key", parent)
 	local cap = row.Cap
-	local keybind = if env then env.keybind else nil
-	local context = if not keybind then ReplicatedStorage:WaitForChild("MirageInput") else nil
-	local binding = if context then context.ToggleMenu.Keyboard else nil
-	local listening = false
+	local isMenu = info.action == "menu"
+	local bind = {}
+	binds[info.action] = bind
 	row.Label.Text = info.label
-	cap.Text = info.key
 
-	local function setEnabled(value)
-		if keybind then
-			keybind.enabled = value
-		else
-			context.Enabled = value
+	function bind.set(name)
+		local ok, keyCode = pcall(function()
+			return Enum.KeyCode[name]
+		end)
+		if not ok or (isMenu and keyCode == Enum.KeyCode.None) then
+			return
+		end
+		bind.key = if keyCode ~= Enum.KeyCode.None then keyCode else nil
+		cap.Text = KEY_NAMES[name] or name
+		cap.TextColor3 = if bind.key then Theme.text else Theme.muted
+		if isMenu then
+			setMenuKey(keyCode)
 		end
 	end
+	bind.set(info.key or "None")
+	items[info.id] = {
+		get = function()
+			return if bind.key then bind.key.Name else "None"
+		end,
+		set = bind.set,
+	}
 
 	cap.Activated:Connect(function()
 		if listening then
 			return
 		end
 		listening = true
-		setEnabled(false) -- la touche choisie ne doit pas fermer le menu
-		local before = cap.Text
-		cap.Text = "Appuie sur une touche"
+		setMenuEnabled(false) -- la touche choisie ne doit pas fermer le menu
+		local before = if bind.key then bind.key.Name else "None"
+		cap.Text = "Appuie..."
 		Anim.tween(cap.Line, 0.2, { Color = Theme.accent })
 		local connection
 		connection = UserInputService.InputBegan:Connect(function(input)
@@ -235,23 +318,357 @@ function Rows.key(info, parent)
 				return
 			end
 			connection:Disconnect()
-			if isKey and input.KeyCode ~= Enum.KeyCode.Escape and input.KeyCode ~= Enum.KeyCode.Unknown then
-				if keybind then
-					keybind.keyCode = input.KeyCode
-				else
-					binding.KeyCode = input.KeyCode
-				end
-				cap.Text = input.KeyCode.Name
+			local key = input.KeyCode
+			if not isKey or key == Enum.KeyCode.Escape or key == Enum.KeyCode.Unknown then
+				bind.set(before)
+			elseif key == Enum.KeyCode.Backspace then
+				bind.set(if isMenu then before else "None")
 			else
-				cap.Text = before -- Échap ou un clic annule
+				-- Une touche ne sert qu'à une action. Celle du menu ne peut pas être prise.
+				local menu = binds.menu
+				if not isMenu and menu and menu.key == key then
+					bind.set(before)
+					Notify.toast(info.label, false, "Touche prise")
+				else
+					for _, other in binds do
+						if other ~= bind and other.key == key then
+							other.set("None")
+						end
+					end
+					bind.set(key.Name)
+				end
 			end
 			Anim.tween(cap.Line, 0.2, { Color = Theme.off })
 			task.wait(0.3)
-			setEnabled(true)
+			setMenuEnabled(true)
 			listening = false
 		end)
 	end)
 	return row
+end
+
+function Rows.note(info, parent)
+	local row = clone("Note", parent)
+	row.Text = info.text
+	return row
+end
+
+-- Boutons ---------------------------------------------------------------
+
+local function makeButton(row, label, x, width, callback)
+	local button = clone("Button", row)
+	button.Text = label
+	button.Position = UDim2.new(x, 1 + x * 6, 0, 5)
+	button.Size = UDim2.new(width, if width < 1 then -5 else -2, 0, 34)
+	Anim.hover(button, function(over)
+		Anim.tween(button.Line, 0.2, { Color = if over then Theme.muted else Theme.off })
+	end)
+	local function press()
+		button.BackgroundColor3 = Theme.off
+		Anim.tween(button, 0.5, { BackgroundColor3 = Theme.bg })
+		callback()
+	end
+	button.Activated:Connect(press)
+	return button, press
+end
+
+function Rows.button(info, parent)
+	local row = clone("ButtonRow", parent)
+	local _, press = makeButton(row, info.label, 0, 1, function()
+		Notify.toast(info.label, true, "Sans effet")
+	end)
+	items[info.id] = { trigger = press }
+	return row
+end
+
+-- Configs ---------------------------------------------------------------
+
+local MAX_CONFIGS, MAX_NAME = 20, 24
+local configs = {} -- { { name, values } }
+local autoName -- config chargée au démarrage
+local selected -- config sélectionnée dans la liste
+local activeName -- dernière config chargée ou enregistrée
+local defaults = {}
+local persistent = false
+local ready = false
+local refreshList, refreshEdit = function() end, function() end
+local setStatus = function(_) end
+
+local function capture()
+	local values = {}
+	for id, item in items do
+		if item.get then
+			values[id] = item.get()
+		end
+	end
+	return values
+end
+local function applyValues(values)
+	for id, item in items do
+		if item.set then
+			local value = values[id]
+			if value == nil then
+				value = defaults[id]
+			end
+			pcall(item.set, value)
+		end
+	end
+end
+local function refresh()
+	refreshList()
+	refreshEdit()
+end
+
+local function findConfig(name)
+	for i, config in configs do
+		if config.name:lower() == name:lower() then
+			return config, i
+		end
+	end
+	return nil
+end
+local function checkName(raw, except)
+	local name = raw:match("^%s*(.-)%s*$")
+	local length = utf8.len(name)
+	if name == "" then
+		return nil, "Donne un nom à la config."
+	elseif not length or length > MAX_NAME then
+		return nil, "Nom trop long (" .. MAX_NAME .. " caractères maximum)."
+	end
+	local existing = findConfig(name)
+	if existing and existing ~= except then
+		return nil, "Ce nom existe déjà."
+	end
+	return name
+end
+
+local function store(message)
+	refresh()
+	setStatus(message)
+	if env then
+		return
+	end
+	task.spawn(function()
+		local remote = ReplicatedStorage:WaitForChild("MirageConfigs")
+		local ok, response = pcall(function()
+			return remote:InvokeServer("save", { list = configs, auto = autoName })
+		end)
+		if not ok or not response.ok then
+			setStatus("Sauvegarde impossible.")
+		end
+	end)
+end
+
+function Rows.configList(_, parent)
+	local row = clone("Stack", parent)
+	local input = clone("InputRow", row)
+	input.LayoutOrder = 1
+	input.Box.PlaceholderText = "Nom de la config"
+	local buttonRow = clone("ButtonRow", row)
+	buttonRow.LayoutOrder = 2
+	local listFrame = clone("Stack", row)
+	listFrame.LayoutOrder = 3
+	local status = clone("Note", row)
+	status.LayoutOrder = 4
+
+	setStatus = function(message)
+		status.Text = message
+	end
+	setStatus("Chargement...")
+
+	local function create()
+		if not ready then
+			return
+		end
+		local name, problem = checkName(input.Box.Text)
+		if not name then
+			setStatus(problem)
+			return
+		elseif #configs >= MAX_CONFIGS then
+			setStatus("Limite de " .. MAX_CONFIGS .. " configs atteinte.")
+			return
+		end
+		selected = { name = name, values = capture() }
+		activeName = name
+		table.insert(configs, selected)
+		input.Box.Text = ""
+		store("« " .. name .. " » enregistrée.")
+	end
+	makeButton(buttonRow, "Enregistrer les réglages actuels", 0, 1, create)
+	input.Box.FocusLost:Connect(function(enter)
+		if enter then
+			create()
+		end
+	end)
+
+	refreshList = function()
+		for _, child in listFrame:GetChildren() do
+			if child:IsA("GuiButton") then
+				child:Destroy()
+			end
+		end
+		for i, config in configs do
+			local button = clone("ConfigItem", listFrame)
+			local on = config == selected
+			button.LayoutOrder = i
+			button.Text = config.name
+			button.TextColor3 = if on then Theme.text else Theme.muted
+			button.BackgroundTransparency = if on then 0 else 1
+			button.Mark.BackgroundColor3 = Theme.accent
+			button.Mark.Size = UDim2.new(0, 2, if on then 1 else 0, 0)
+			button.State.Text = if config.name == activeName then "Active" elseif config.name == autoName then "Auto" else ""
+			Anim.hover(button, function(over)
+				if config ~= selected then
+					Anim.tween(button, 0.15, { BackgroundTransparency = if over then 0.5 else 1 })
+				end
+			end)
+			button.Activated:Connect(function()
+				selected = config
+				refresh()
+			end)
+		end
+	end
+	Theme.onAccent(function()
+		refreshList()
+	end)
+	return row
+end
+
+function Rows.configEdit(_, parent)
+	local row = clone("Stack", parent)
+	local empty = clone("Note", row)
+	empty.Text = "Choisis une config dans la liste."
+	local editor = clone("Stack", row)
+	editor.LayoutOrder = 1
+	local input = clone("InputRow", editor)
+	input.LayoutOrder = 1
+	local rowsOfButtons = {}
+	for i = 1, 3 do
+		rowsOfButtons[i] = clone("ButtonRow", editor)
+		rowsOfButtons[i].LayoutOrder = i + 1
+	end
+	local resetRow = clone("ButtonRow", row)
+	resetRow.LayoutOrder = 2
+	local confirmId = 0
+
+	local function rename()
+		local config = selected
+		if not config then
+			return
+		end
+		local name, problem = checkName(input.Box.Text, config)
+		if not name then
+			setStatus(problem)
+			input.Box.Text = config.name
+			return
+		elseif name == config.name then
+			return
+		end
+		if autoName == config.name then
+			autoName = name
+		end
+		if activeName == config.name then
+			activeName = name
+		end
+		config.name = name
+		store("Renommée en « " .. name .. " ».")
+	end
+
+	makeButton(rowsOfButtons[1], "Charger", 0, 0.5, function()
+		applyValues(selected.values)
+		activeName = selected.name
+		refresh()
+		setStatus("« " .. selected.name .. " » chargée.")
+	end)
+	makeButton(rowsOfButtons[1], "Remplacer", 0.5, 0.5, function()
+		selected.values = capture()
+		activeName = selected.name
+		store("« " .. selected.name .. " » mise à jour.")
+	end)
+	makeButton(rowsOfButtons[2], "Renommer", 0, 0.5, rename)
+	input.Box.FocusLost:Connect(function(enter)
+		if enter then
+			rename()
+		end
+	end)
+	local deleteButton
+	deleteButton = makeButton(rowsOfButtons[2], "Supprimer", 0.5, 0.5, function()
+		if deleteButton.Text == "Supprimer" then
+			deleteButton.Text = "Confirmer"
+			deleteButton.TextColor3 = Theme.danger
+			confirmId += 1
+			local id = confirmId
+			task.delay(2.5, function()
+				if id == confirmId then
+					refreshEdit()
+				end
+			end)
+			return
+		end
+		local name = selected.name
+		table.remove(configs, table.find(configs, selected))
+		selected = nil
+		if autoName == name then
+			autoName = nil
+		end
+		if activeName == name then
+			activeName = nil
+		end
+		store("« " .. name .. " » supprimée.")
+	end)
+	local autoButton = makeButton(rowsOfButtons[3], "", 0, 1, function()
+		autoName = if autoName ~= selected.name then selected.name else nil
+		store(if autoName then "« " .. autoName .. " » sera chargée au démarrage." else "Chargement au démarrage désactivé.")
+	end)
+	makeButton(resetRow, "Remettre les réglages par défaut", 0, 1, function()
+		if ready then
+			applyValues(defaults)
+			activeName = nil
+			refresh()
+			setStatus("Réglages par défaut remis.")
+		end
+	end)
+
+	refreshEdit = function()
+		confirmId += 1
+		empty.Visible = selected == nil
+		editor.Visible = selected ~= nil
+		deleteButton.Text = "Supprimer"
+		deleteButton.TextColor3 = Theme.text
+		if selected then
+			if not input.Box:IsFocused() then
+				input.Box.Text = selected.name
+			end
+			autoButton.Text = if autoName == selected.name then "Ne plus charger au démarrage" else "Charger au démarrage"
+		end
+	end
+	refreshEdit()
+	return row
+end
+
+-- À appeler une fois tous les onglets construits.
+function Rows.ready()
+	defaults = capture()
+	if not env then
+		local ok, response = pcall(function()
+			return ReplicatedStorage:WaitForChild("MirageConfigs"):InvokeServer("load")
+		end)
+		if ok and response.ok then
+			persistent = response.persistent
+			if response.data then
+				configs = response.data.list or {}
+				autoName = response.data.auto
+			end
+		end
+	end
+	ready = true
+	local auto = autoName and findConfig(autoName)
+	if auto then
+		applyValues(auto.values)
+		selected, activeName = auto, auto.name
+	end
+	refresh()
+	setStatus(if persistent then "Tes configs sont gardées d'une partie à l'autre." else "Configs gardées pour cette partie seulement.")
 end
 
 function Rows.swatches(info, parent, data)
@@ -272,12 +689,21 @@ function Rows.swatches(info, parent, data)
 			swatch.Ring.Color = color
 		end)
 	end
+	items[info.id] = {
+		get = function()
+			return Theme.accent:ToHex()
+		end,
+		set = function(value)
+			Theme.setAccent(Color3.fromHex(value))
+		end,
+	}
 	return row
 end
 
 function Rows.roles(info, parent)
 	local row = clone("Roles", parent)
 	local selected = {}
+	local painters = {}
 	row.Label.Text = info.label
 
 	-- Envoie les couleurs cochées à l'aperçu, en commençant par le rôle cliqué.
@@ -313,6 +739,7 @@ function Rows.roles(info, parent)
 			})
 			Anim.tween(button.Mark, t, { Size = UDim2.new(if on then 1 else 0, 0, 0, 2) })
 		end
+		painters[i] = paint
 		Anim.hover(button, function(value)
 			over = value
 			paint(0.2)
@@ -325,6 +752,24 @@ function Rows.roles(info, parent)
 		paint(0)
 	end
 	updatePreview()
+	items[info.id] = {
+		get = function()
+			local names = {}
+			for i, option in info.options do
+				if selected[i] then
+					table.insert(names, option.name)
+				end
+			end
+			return names
+		end,
+		set = function(names)
+			for i, option in info.options do
+				selected[i] = table.find(names, option.name) ~= nil
+				painters[i](0.3)
+			end
+			updatePreview()
+		end,
+	}
 	return row
 end
 

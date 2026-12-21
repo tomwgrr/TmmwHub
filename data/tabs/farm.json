@@ -2,9 +2,13 @@
   "name": "Farm",
   "cards": [
     { "col": 1, "title": "Auto farm", "rows": [
-      { "type": "toggle", "label": "Auto farm" },
+      { "type": "toggle", "label": "Auto farm", "id": "autofarm" },
       { "type": "toggle", "label": "Reset when full" },
       { "type": "slider", "label": "Vitesse", "min": 1, "max": 30, "value": 12, "warnAbove": 12, "warning": "Attention : risqué d'augmenter" }
+    ] },
+    { "col": 2, "title": "Arme", "rows": [
+      { "type": "toggle", "label": "Auto grab gun", "id": "autograb" },
+      { "type": "button", "label": "Grab gun", "id": "grabgun" }
     ] }
   ]
 }

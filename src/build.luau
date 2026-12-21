@@ -178,10 +178,25 @@ local option = text("TextButton", T, "Option", "Choix", 15, REG, MUTED, { Visibl
 pad(option, 10, 0)
 new("Frame", option, { Name = "Mark", AnchorPoint = V(0, 0.5), Position = U(0, -10, 0.5, 0), Size = O(2, 0), BackgroundColor3 = ACCENT })
 
-local key = template("Frame", "Key", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
-rowLabel(key, 0, 36)
-local cap = text("TextButton", key, "Cap", "", 15, REG, TEXT, { Position = O(1, 38), Size = U(1, -2, 0, 36), BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center })
+local key = template("Frame", "Key", { Size = U(1, 0, 0, 44), BackgroundTransparency = 1 })
+rowLabel(key, 140, 44)
+local cap = text("TextButton", key, "Cap", "", 15, REG, TEXT, { AnchorPoint = V(1, 0.5), Position = U(1, -1, 0.5, 0), Size = O(128, 32), BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center })
 stroke(cap, OFF)
+
+text("TextLabel", T, "Note", "", 14, REG, MUTED, { Visible = false, Size = U(1, 0, 0, 40), TextWrapped = true })
+template("Frame", "ButtonRow", { Size = U(1, 0, 0, 44), BackgroundTransparency = 1 })
+local button = text("TextButton", T, "Button", "Bouton", 15, MED, TEXT, { Visible = false, BackgroundColor3 = BG, BackgroundTransparency = 0, TextXAlignment = Enum.TextXAlignment.Center })
+stroke(button, OFF)
+local inputRow = template("Frame", "InputRow", { Size = U(1, 0, 0, 44), BackgroundTransparency = 1 })
+local inputBox = text("TextBox", inputRow, "Box", "", 15, REG, TEXT, { Position = O(1, 5), Size = U(1, -2, 0, 34), PlaceholderColor3 = MUTED, BackgroundColor3 = BG, BackgroundTransparency = 0, ClearTextOnFocus = false, ClipsDescendants = true })
+stroke(inputBox, OFF)
+pad(inputBox, 10, 0)
+local stack = template("Frame", "Stack", { Size = U(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
+list(stack, 2)
+local configItem = text("TextButton", T, "ConfigItem", "Config", 15, REG, MUTED, { Visible = false, Size = U(1, 0, 0, 36), BackgroundColor3 = LINE, TextTruncate = Enum.TextTruncate.AtEnd })
+pad(configItem, 12, 0)
+new("Frame", configItem, { Name = "Mark", AnchorPoint = V(0, 0.5), Position = U(0, -12, 0.5, 0), Size = O(2, 0), BackgroundColor3 = ACCENT })
+text("TextLabel", configItem, "State", "", 13, REG, MUTED, { AnchorPoint = V(1, 0), Position = S(1, 0), Size = U(0, 80, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
 
 local swatches = template("Frame", "Swatches", { Size = U(1, 0, 0, 80), BackgroundTransparency = 1 })
 rowLabel(swatches, 0, 32)
@@ -225,6 +240,14 @@ new("Frame", preview, { Name = "Tracer", AnchorPoint = V(0.5, 1), Position = S(0
 text("TextLabel", preview, "PlayerName", "", 15, MED, TEXT, { AnchorPoint = V(0.5, 1), Position = U(0.5, 0, 0.5, -106), Size = O(200, 20), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
 text("TextLabel", preview, "Distance", "42 m", 14, REG, MUTED, { Position = U(0.5, 10, 0.5, 106), Size = O(60, 18) })
 
+-- Repère du Gun ESP, à droite de l'avatar
+local GOLD = hex("#E8C158")
+local gun = new("Frame", preview, { Name = "Gun", AnchorPoint = CENTER, Position = U(1, -36, 0.5, 70), Size = O(42, 28), BackgroundTransparency = 1 })
+stroke(gun, GOLD)
+new("Frame", gun, { Name = "Barrel", Position = O(9, 8), Size = O(24, 5), BackgroundColor3 = GOLD })
+new("Frame", gun, { Name = "Grip", Position = O(9, 13), Size = O(7, 8), BackgroundColor3 = GOLD })
+text("TextLabel", gun, "Tag", "Gun", 14, MED, GOLD, { AnchorPoint = V(0.5, 1), Position = U(0.5, 0, 0, -4), Size = O(60, 18), TextXAlignment = Enum.TextXAlignment.Center })
+
 if standalone then
 	gui.Parent = buildOptions.parent
 	return gui
@@ -235,5 +258,6 @@ local context = new("InputContext", ReplicatedStorage, { Name = "MirageInput" })
 local action = new("InputAction", context, { Name = "ToggleMenu", Type = Enum.InputActionType.Bool })
 new("InputBinding", action, { Name = "Keyboard", KeyCode = Enum.KeyCode.RightShift })
 new("RemoteFunction", ReplicatedStorage, { Name = "MirageGetData" })
+new("RemoteFunction", ReplicatedStorage, { Name = "MirageConfigs" })
 gui.Parent = StarterGui
 return gui

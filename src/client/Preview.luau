@@ -26,6 +26,13 @@ local show = {
 	Health = function(on, t)
 		Anim.tween(frame.Health, t, { Size = UDim2.fromOffset(4, if on then 200 else 0) })
 	end,
+	Gun = function(on, t)
+		local transparency = if on then 0 else 1
+		Anim.tween(frame.Gun.Line, t, { Transparency = transparency })
+		Anim.tween(frame.Gun.Barrel, t, { BackgroundTransparency = transparency })
+		Anim.tween(frame.Gun.Grip, t, { BackgroundTransparency = transparency })
+		Anim.tween(frame.Gun.Tag, t, { TextTransparency = transparency })
+	end,
 	Tracer = function(on, t)
 		Anim.tween(frame.Tracer, t, { Size = UDim2.fromOffset(1, if on then 45 else 0) })
 	end,

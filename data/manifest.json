@@ -2,5 +2,5 @@
   "name": "Mirage",
   "version": "2.0",
   "theme": "theme.json",
-  "tabs": ["tabs/visee.json", "tabs/visuels.json", "tabs/mouvement.json", "tabs/farm.json", "tabs/divers.json", "tabs/reglages.json"]
+  "tabs": ["tabs/visee.json", "tabs/visuels.json", "tabs/mouvement.json", "tabs/farm.json", "tabs/divers.json", "tabs/configs.json", "tabs/reglages.json"]
 }
