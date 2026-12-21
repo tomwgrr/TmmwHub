@@ -89,6 +89,22 @@ list(active, 2)
 local toasts = new("Frame", gui, { Name = "Toasts", Visible = false, ZIndex = 3, AnchorPoint = V(1, 1), Position = U(1, -16, 1, -16), Size = O(260, 400), BackgroundTransparency = 1 })
 list(toasts, 8, { VerticalAlignment = Enum.VerticalAlignment.Bottom })
 
+-- Compteurs en haut à gauche
+local stats = new("Frame", gui, { Name = "Stats", Position = O(12, 12), Size = O(400, 26), BackgroundTransparency = 1 })
+list(stats, 4, { FillDirection = Enum.FillDirection.Horizontal })
+for i, name in { "StatFps", "StatPing", "StatTime" } do
+	local stat = text("TextLabel", stats, name, "", 15, MED, TEXT, { Visible = false, LayoutOrder = i, AutomaticSize = Enum.AutomaticSize.X, Size = O(0, 26), BackgroundColor3 = BG, BackgroundTransparency = 0.2 })
+	pad(stat, 10, 0)
+end
+
+-- Sons du menu
+local audio = new("Folder", gui, { Name = "Audio" })
+local output = new("AudioDeviceOutput", audio, { Name = "Output" })
+for name, file in { Clic = "volume_slider.ogg", Rebond = "action_jump_land.mp3" } do
+	local player = new("AudioPlayer", audio, { Name = name, Asset = "rbxasset://sounds/" .. file, Volume = 0.5 })
+	new("Wire", player, { SourceInstance = player, TargetInstance = output })
+end
+
 -- Fenêtre : Window change de taille depuis le haut, Shell découpe, Body garde sa taille fixe
 local window = new("Frame", gui, { Name = "Window", ZIndex = 2, AnchorPoint = V(0.5, 0), Position = U(0.5, 0, 0.5, -HEIGHT / 2), Size = O(WIDTH, HEIGHT), BackgroundTransparency = 1 })
 new("UIScale", window, { Name = "Scale" })

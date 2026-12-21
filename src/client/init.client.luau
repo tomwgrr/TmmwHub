@@ -167,6 +167,7 @@ local function build(data)
 			paintTab(tab, over)
 		end)
 		button.Activated:Connect(function()
+			Rows.click()
 			selectTab(i)
 		end)
 	end

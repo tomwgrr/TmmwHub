@@ -10,7 +10,7 @@ function Window.start(gui)
 	local window = gui.Window
 	local header = window.Shell.Body.Header
 	local openButton = gui.OpenButton
-	local isOpen, minimized, changeId, fit = false, false, 0, 1
+	local isOpen, minimized, changeId, fit, userScale = false, false, 0, 1, 1
 	local target = Vector2.zero -- décalage voulu par rapport au centre
 	local shown = Vector2.zero -- décalage affiché, qui rattrape target
 
@@ -28,7 +28,7 @@ function Window.start(gui)
 	end
 
 	local function updateFit()
-		fit = math.min(1, gui.AbsoluteSize.X / (WIDTH + 24), gui.AbsoluteSize.Y / (HEIGHT + 24))
+		fit = math.min(userScale, gui.AbsoluteSize.X / (WIDTH + 24), gui.AbsoluteSize.Y / (HEIGHT + 24))
 		window.Scale.Scale = fit
 		clampTarget()
 		place()
@@ -87,6 +87,11 @@ function Window.start(gui)
 	function Window.toggle()
 		setOpen(not isOpen)
 	end
+	function Window.setScale(value)
+		userScale = value
+		updateFit()
+	end
+
 	-- Réduit la fenêtre à sa barre de titre, ou la redéplie.
 	function Window.minimize()
 		if not isOpen then

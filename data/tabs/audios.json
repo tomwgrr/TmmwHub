@@ -3,45 +3,37 @@
   "icon": "speaker",
   "cards": [
     {
-      "title": "Volume",
+      "title": "Sons du menu",
       "rows": [
         {
+          "type": "toggle",
+          "label": "Activer les sons",
+          "on": true,
+          "quiet": true,
+          "effect": "sound"
+        },
+        {
           "type": "slider",
-          "label": "Musique",
+          "label": "Volume",
           "min": 0,
           "max": 100,
           "value": 50,
-          "suffix": " %"
+          "suffix": " %",
+          "effect": "volume"
         },
-        {
-          "type": "slider",
-          "label": "Effets",
-          "min": 0,
-          "max": 100,
-          "value": 70,
-          "suffix": " %"
-        },
-        {
-          "type": "toggle",
-          "label": "Couper le son"
-        }
-      ]
-    },
-    {
-      "title": "Lecture",
-      "rows": [
         {
           "type": "choice",
-          "label": "Ambiance",
+          "label": "Son",
           "options": [
-            "Calme",
-            "Rythmée",
-            "Nuit"
-          ]
+            "Clic",
+            "Rebond"
+          ],
+          "effect": "soundName"
         },
         {
-          "type": "toggle",
-          "label": "Lecture en boucle"
+          "type": "button",
+          "label": "Écouter",
+          "quiet": true
         }
       ]
     }

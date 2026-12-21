@@ -2,11 +2,13 @@
 local env = ...
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Anim = if env then env.Anim else require(script.Parent.Anim)
 local Notify = if env then env.Notify else require(script.Parent.Notify)
 local Preview = if env then env.Preview else require(script.Parent.Preview)
 local Theme = if env then env.Theme else require(script.Parent.Theme)
+local Window = if env then env.Window else require(script.Parent.Window)
 
 local gui = if env then env.gui else script.Parent.Parent
 local templates = gui:WaitForChild("Templates")
@@ -14,6 +16,37 @@ local Rows = {}
 
 -- Réglages enregistrables : [id] = { get, set, trigger }. L'id vient du JSON ou de « Onglet/Libellé ».
 local items = {}
+
+-- Effets réels, tous limités au menu lui-même. Choisis par « effect » dans les JSON.
+local sound = { on = true, volume = 0.5, name = "Clic" }
+local effects = {
+	sound = function(value)
+		sound.on = value
+	end,
+	volume = function(value)
+		sound.volume = value / 100
+	end,
+	soundName = function(value)
+		sound.name = value
+	end,
+	scale = function(value)
+		Window.setScale(value / 100)
+	end,
+}
+local function runEffect(info, value)
+	if info.effect then
+		effects[info.effect](value)
+	end
+end
+
+function Rows.click()
+	local player = gui.Audio:FindFirstChild(sound.name)
+	if sound.on and player then
+		player.Volume = sound.volume
+		player.TimePosition = 0
+		player:Play()
+	end
+end
 
 local function clone(name, parent)
 	local copy = templates[name]:Clone()
@@ -40,13 +73,14 @@ function Rows.toggle(info, parent)
 	end
 	local function apply(instant)
 		if info.ui then
-			gui[info.ui].Visible = on
-		else
+			gui:FindFirstChild(info.ui, true).Visible = on
+		elseif not info.quiet then
 			Notify.setActive(info.label, on)
 		end
 		if info.preview then
 			Preview.set(info.preview, on, instant)
 		end
+		runEffect(info, on)
 	end
 
 	local function setHeld(value)
@@ -68,6 +102,7 @@ function Rows.toggle(info, parent)
 		on, held = not on, false
 		paint()
 		apply()
+		Rows.click()
 		Notify.toast(info.label, on)
 	end
 	row.Activated:Connect(press)
@@ -134,6 +169,9 @@ function Rows.slider(info, parent)
 	row.Hit.Drag.DragEnd:Connect(function()
 		dragging = false
 		paint()
+		-- Au relâchement seulement : changer la taille du menu pendant le geste le ferait trembler.
+		runEffect(info, value)
+		Rows.click()
 	end)
 	Anim.hover(row.Hit, function(value_)
 		over = value_
@@ -146,18 +184,21 @@ function Rows.slider(info, parent)
 	end)
 	box.FocusLost:Connect(function()
 		set(tonumber((box.Text:match("%-?%d+"))) or value, 0.3)
+		runEffect(info, value)
 	end)
 
 	Theme.onAccent(function()
 		paintRisk(0)
 	end)
 	set(value, 0)
+	runEffect(info, value)
 	items[info.id] = {
 		get = function()
 			return value
 		end,
 		set = function(new)
 			set(tonumber(new) or info.value, 0.35)
+			runEffect(info, value)
 		end,
 	}
 	return row
@@ -209,6 +250,8 @@ function Rows.choice(info, parent)
 			pick.Text = option
 			paint()
 			setOpen(false)
+			runEffect(info, option)
+			Rows.click()
 		end)
 	end
 	Anim.hover(pick, function(over)
@@ -228,6 +271,7 @@ function Rows.choice(info, parent)
 			selected = table.find(info.options, value) or 1
 			pick.Text = info.options[selected]
 			paint()
+			runEffect(info, info.options[selected])
 		end,
 	}
 	return row
@@ -428,6 +472,7 @@ local function makeButton(row, label, x, width, callback)
 	local function press()
 		button.BackgroundColor3 = Theme.off
 		Anim.tween(button, 0.5, { BackgroundColor3 = Theme.row })
+		Rows.click()
 		callback()
 	end
 	button.Activated:Connect(press)
@@ -437,7 +482,9 @@ end
 function Rows.button(info, parent)
 	local row = clone("ButtonRow", parent)
 	local _, press = makeButton(row, info.label, 0, 1, function()
-		Notify.toast(info.label, true, "Sans effet")
+		if not info.quiet then
+			Notify.toast(info.label, true, "Sans effet")
+		end
 	end)
 	items[info.id] = { trigger = press }
 	return row
@@ -504,20 +551,74 @@ local function checkName(raw, except)
 	return name
 end
 
-local function store(message)
-	refresh()
-	setStatus(message)
+local lastValues -- derniers réglages envoyés par la sauvegarde automatique
+
+local function send()
 	if env then
-		return
+		return -- pas de serveur : tout reste en mémoire
 	end
 	task.spawn(function()
 		local remote = ReplicatedStorage:WaitForChild("MirageConfigs")
 		local ok, response = pcall(function()
-			return remote:InvokeServer("save", { list = configs, auto = autoName })
+			return remote:InvokeServer("save", { list = configs, auto = autoName, last = lastValues })
 		end)
 		if not ok or not response.ok then
 			setStatus("Sauvegarde impossible.")
 		end
+	end)
+end
+local function store(message)
+	refresh()
+	setStatus(message)
+	send()
+end
+
+local function same(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return a == b
+	end
+	for key, value in a do
+		if not same(value, b[key]) then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+-- Compare les réglages toutes les 2 secondes et n'envoie que s'ils ont changé.
+local function autosaveLoop()
+	while gui.Parent do
+		task.wait(2)
+		local values = capture()
+		if values.autosave == false then
+			values = { autosave = false } -- on ne retient que le fait qu'elle est coupée
+		end
+		if not same(values, lastValues) then
+			lastValues = values
+			send()
+		end
+	end
+end
+
+-- Compteurs affichés à l'écran
+local function startStats()
+	local frames, elapsed = 0, 0
+	local connection = RunService.RenderStepped:Connect(function(dt)
+		frames += 1
+		elapsed += dt
+		if elapsed >= 0.5 then
+			gui.Stats.StatFps.Text = math.round(frames / elapsed) .. " ips"
+			gui.Stats.StatPing.Text = math.round(Players.LocalPlayer:GetNetworkPing() * 1000) .. " ms"
+			gui.Stats.StatTime.Text = os.date("%H:%M")
+			frames, elapsed = 0, 0
+		end
+	end)
+	gui.Destroying:Connect(function()
+		connection:Disconnect()
 	end)
 end
 
@@ -720,6 +821,7 @@ function Rows.ready()
 			if response.data then
 				configs = response.data.list or {}
 				autoName = response.data.auto
+				lastValues = response.data.last
 			end
 		end
 	end
@@ -728,9 +830,13 @@ function Rows.ready()
 	if auto then
 		applyValues(auto.values)
 		selected, activeName = auto, auto.name
+	elseif lastValues then
+		applyValues(lastValues)
 	end
 	refresh()
-	setStatus(if persistent then "Tes configs sont gardées d'une partie à l'autre." else "Configs gardées pour cette partie seulement.")
+	startStats()
+	task.spawn(autosaveLoop)
+	setStatus(if persistent then "Réglages et configs gardés d'une partie à l'autre." else "Réglages et configs gardés pour cette partie seulement.")
 end
 
 function Rows.swatches(info, parent, data)
@@ -809,6 +915,7 @@ function Rows.roles(info, parent)
 		button.Activated:Connect(function()
 			selected[i] = not selected[i]
 			paint(0.3)
+			Rows.click()
 			updatePreview(i)
 		end)
 		paint(0)

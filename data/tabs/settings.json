@@ -10,6 +10,15 @@
           "label": "Couleur"
         },
         {
+          "type": "slider",
+          "label": "Taille du menu",
+          "min": 60,
+          "max": 120,
+          "value": 100,
+          "suffix": " %",
+          "effect": "scale"
+        },
+        {
           "type": "toggle",
           "label": "Liste des modules actifs",
           "ui": "ActiveList"
@@ -18,14 +27,38 @@
           "type": "toggle",
           "label": "Notifications",
           "ui": "Toasts"
+        }
+      ]
+    },
+    {
+      "title": "Compteurs",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Images par seconde",
+          "ui": "StatFps"
         },
         {
-          "type": "choice",
-          "label": "Langue",
-          "options": [
-            "Français",
-            "English"
-          ]
+          "type": "toggle",
+          "label": "Ping",
+          "ui": "StatPing"
+        },
+        {
+          "type": "toggle",
+          "label": "Heure",
+          "ui": "StatTime"
+        }
+      ]
+    },
+    {
+      "title": "Sauvegarde",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Sauvegarde automatique",
+          "id": "autosave",
+          "on": true,
+          "quiet": true
         }
       ]
     },

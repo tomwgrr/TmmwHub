@@ -54,12 +54,12 @@
         },
         {
           "type": "changelog",
-          "title": "Nouveautés - v3.0",
+          "title": "Nouveautés - v3.1",
           "lines": [
-            "[*] Nouveau style et nouveaux onglets",
-            "[*] Sections repliables, bouton réduire",
-            "[*] Configs et touches personnalisables",
-            "[!] Interface décorative : aucun bouton n'agit sur le jeu."
+            "[*] Sauvegarde automatique des réglages",
+            "[*] Compteurs : images par seconde, ping, heure",
+            "[*] Sons et taille du menu",
+            "[!] Settings, Audios et Control fonctionnent. Les autres onglets sont décoratifs."
           ]
         }
       ]
