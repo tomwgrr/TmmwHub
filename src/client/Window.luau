@@ -1,6 +1,7 @@
 -- La fenêtre : ouverture, fermeture, déplacement et adaptation à l'écran.
+local env = ...
 local RunService = game:GetService("RunService")
-local Anim = require(script.Parent.Anim)
+local Anim = if env then env.Anim else require(script.Parent.Anim)
 
 local WIDTH, HEIGHT = 820, 520
 local Window = {}
@@ -60,7 +61,7 @@ function Window.start(gui)
 		target = targetFrom + Vector2.new(position.X, position.Y) - dragFrom
 		clampTarget()
 	end)
-	RunService.RenderStepped:Connect(function(dt)
+	local renderConn = RunService.RenderStepped:Connect(function(dt)
 		if shown ~= target then
 			shown = shown:Lerp(target, 1 - math.exp(-22 * dt))
 			if (shown - target).Magnitude < 0.3 then
@@ -68,6 +69,9 @@ function Window.start(gui)
 			end
 			window.Position = UDim2.new(0.5, shown.X, 0.5, shown.Y)
 		end
+	end)
+	gui.Destroying:Connect(function()
+		renderConn:Disconnect()
 	end)
 
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateFit)

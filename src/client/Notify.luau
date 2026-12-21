@@ -1,8 +1,9 @@
 -- Notifications en bas à droite et liste des modules actifs en haut à droite.
-local Anim = require(script.Parent.Anim)
-local Theme = require(script.Parent.Theme)
+local env = ...
+local Anim = if env then env.Anim else require(script.Parent.Anim)
+local Theme = if env then env.Theme else require(script.Parent.Theme)
 
-local gui = script.Parent.Parent
+local gui = if env then env.gui else script.Parent.Parent
 local templates = gui:WaitForChild("Templates")
 local Notify = {}
 local LIFETIME = 2.2

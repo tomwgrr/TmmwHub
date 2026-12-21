@@ -2,19 +2,30 @@
 
 Mirage est un faux menu de triche pour Roblox : uniquement une interface, aucun effet en jeu.
 
-## Installer
+## Lancer partout (`loadstring`)
 
-Dans Roblox Studio, colle cette ligne dans la barre de commande :
+Depuis n'importe quel exécuteur (ou en mode Play) :
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/tomwgrr/TmmwHub/main/loader.luau"))()
+```
+
+Relancer la commande remplace proprement le menu existant. Maj droite ouvre ou ferme le menu.
+
+## Installer dans Roblox Studio
+
+Dans Roblox Studio (mode Edit), colle cette ligne dans la barre de commande :
 
 ```lua
 local H = game:GetService("HttpService") H.HttpEnabled = true loadstring(H:GetAsync("https://raw.githubusercontent.com/tomwgrr/TmmwHub/main/install.luau"))()
 ```
 
-La relancer met le menu à jour en remplaçant l'ancienne installation. Maj droite ouvre ou ferme le menu.
+Si `install.luau` est lancé en jeu ou via un exécuteur, il bascule automatiquement sur `loader.luau`.
 
 ## Fichiers
 
-- `install.luau` : télécharge le code et l'installe dans la place
+- `loader.luau` : lance Mirage directement côté client via `loadstring` (sans serveur ni Roblox Studio)
+- `install.luau` : télécharge le code et l'installe dans la place (mode Edit) ou délègue à `loader.luau`
 - `src/build.luau` : dessine l'interface dans StarterGui
 - `src/MirageLoader.server.luau` : télécharge les JSON au lancement du jeu (serveur)
 - `src/client/init.client.luau` : construit les onglets, gère la navigation et la recherche (client)

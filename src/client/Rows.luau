@@ -1,12 +1,13 @@
 -- Un constructeur par type de ligne présent dans les JSON.
+local env = ...
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
-local Anim = require(script.Parent.Anim)
-local Notify = require(script.Parent.Notify)
-local Preview = require(script.Parent.Preview)
-local Theme = require(script.Parent.Theme)
+local Anim = if env then env.Anim else require(script.Parent.Anim)
+local Notify = if env then env.Notify else require(script.Parent.Notify)
+local Preview = if env then env.Preview else require(script.Parent.Preview)
+local Theme = if env then env.Theme else require(script.Parent.Theme)
 
-local gui = script.Parent.Parent
+local gui = if env then env.gui else script.Parent.Parent
 local templates = gui:WaitForChild("Templates")
 local Rows = {}
 
@@ -189,18 +190,27 @@ end
 function Rows.key(info, parent)
 	local row = clone("Key", parent)
 	local cap = row.Cap
-	local context = ReplicatedStorage:WaitForChild("MirageInput")
-	local binding = context.ToggleMenu.Keyboard
+	local keybind = if env then env.keybind else nil
+	local context = if not keybind then ReplicatedStorage:WaitForChild("MirageInput") else nil
+	local binding = if context then context.ToggleMenu.Keyboard else nil
 	local listening = false
 	row.Label.Text = info.label
 	cap.Text = info.key
+
+	local function setEnabled(value)
+		if keybind then
+			keybind.enabled = value
+		else
+			context.Enabled = value
+		end
+	end
 
 	cap.Activated:Connect(function()
 		if listening then
 			return
 		end
 		listening = true
-		context.Enabled = false -- la touche choisie ne doit pas fermer le menu
+		setEnabled(false) -- la touche choisie ne doit pas fermer le menu
 		local before = cap.Text
 		cap.Text = "Appuie sur une touche"
 		Anim.tween(cap.Line, 0.2, { Color = Theme.accent })
@@ -213,14 +223,18 @@ function Rows.key(info, parent)
 			end
 			connection:Disconnect()
 			if isKey and input.KeyCode ~= Enum.KeyCode.Escape and input.KeyCode ~= Enum.KeyCode.Unknown then
-				binding.KeyCode = input.KeyCode
+				if keybind then
+					keybind.keyCode = input.KeyCode
+				else
+					binding.KeyCode = input.KeyCode
+				end
 				cap.Text = input.KeyCode.Name
 			else
 				cap.Text = before -- Échap ou un clic annule
 			end
 			Anim.tween(cap.Line, 0.2, { Color = Theme.off })
 			task.wait(0.3)
-			context.Enabled = true
+			setEnabled(true)
 			listening = false
 		end)
 	end)

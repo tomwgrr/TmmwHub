@@ -5,7 +5,10 @@ local TweenService = game:GetService("TweenService")
 local Anim = {}
 
 function Anim.tween(object, duration, props, style, direction)
-	if GuiService.ReducedMotionEnabled then
+	local ok, reduced = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	if ok and reduced then
 		duration = 0
 	end
 	local info = TweenInfo.new(duration, style or Enum.EasingStyle.Quint, direction or Enum.EasingDirection.Out)

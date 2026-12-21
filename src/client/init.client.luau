@@ -1,14 +1,16 @@
--- Client : construit les onglets à partir des JSON envoyés par le serveur.
+-- Client : construit les onglets à partir des JSON (serveur ou loader standalone).
 -- Purement décoratif : aucun bouton n'agit sur le jeu.
+local env = ...
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
-local Anim = require(script:WaitForChild("Anim"))
-local Theme = require(script:WaitForChild("Theme"))
-local Window = require(script:WaitForChild("Window"))
-local Rows = require(script:WaitForChild("Rows"))
+local Anim = if env then env.Anim else require(script:WaitForChild("Anim"))
+local Theme = if env then env.Theme else require(script:WaitForChild("Theme"))
+local Window = if env then env.Window else require(script:WaitForChild("Window"))
+local Rows = if env then env.Rows else require(script:WaitForChild("Rows"))
 
-local gui = script.Parent
+local gui = if env then env.gui else script.Parent
 local templates = gui.Templates
 local body = gui.Window.Shell.Body
 local sidebar, header, pages, veil = body.Sidebar, body.Header, body.Pages, body.Veil
@@ -157,7 +159,21 @@ end
 Window.start(gui)
 header.Close.Activated:Connect(Window.toggle)
 gui.OpenButton.Activated:Connect(Window.toggle)
-ReplicatedStorage:WaitForChild("MirageInput"):WaitForChild("ToggleMenu").Pressed:Connect(Window.toggle)
+if env and env.keybind then
+	local inputConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed or not env.keybind.enabled then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == env.keybind.keyCode then
+			Window.toggle()
+		end
+	end)
+	gui.Destroying:Connect(function()
+		inputConn:Disconnect()
+	end)
+else
+	ReplicatedStorage:WaitForChild("MirageInput"):WaitForChild("ToggleMenu").Pressed:Connect(Window.toggle)
+end
 Anim.hover(header.Close, function(over)
 	Anim.tween(header.Close, 0.2, { BackgroundTransparency = if over then 0 else 1, TextColor3 = if over then Theme.text else Theme.muted })
 end)
@@ -182,12 +198,12 @@ task.spawn(function()
 end)
 
 header.Title.Text = "Chargement"
-local response = ReplicatedStorage:WaitForChild("MirageGetData"):InvokeServer()
+local response = if env and env.loadData then env.loadData() else ReplicatedStorage:WaitForChild("MirageGetData"):InvokeServer()
 loading = false
 if response.ok then
 	build(response.data)
 else
 	header.Title.Text = "Connexion impossible"
-	pages.Empty.Text = "Vérifie l'adresse BaseUrl et l'option « Allow HTTP Requests »."
+	pages.Empty.Text = if env then "Impossible de télécharger les fichiers JSON." else "Vérifie l'adresse BaseUrl et l'option « Allow HTTP Requests »."
 	pages.Empty.Visible = true
 end

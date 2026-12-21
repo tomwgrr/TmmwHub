@@ -1,7 +1,32 @@
--- Installe (ou met à jour) Mirage depuis GitHub. À lancer dans la barre de commande de Studio.
+-- Installe Mirage dans Studio (mode Edit), ou le lance directement en client via loader.luau.
 local BASE = ... or "https://raw.githubusercontent.com/tomwgrr/TmmwHub/main/"
+if BASE:sub(-1) ~= "/" then
+	BASE ..= "/"
+end
 
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+-- Hors mode Edit de Studio (exécuteur, jeu lancé, Studio Play), on passe au loader client.
+if not RunService:IsStudio() or RunService:IsRunning() then
+	local ok, loaderSource = pcall(function()
+		return game:HttpGet(BASE .. "loader.luau")
+	end)
+	if not ok or type(loaderSource) ~= "string" then
+		local req = (type(request) == "function" and request)
+			or (type(http_request) == "function" and http_request)
+			or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
+			or (type(http) == "table" and type(http.request) == "function" and http.request)
+		if req then
+			local res = req({ Url = BASE .. "loader.luau", Method = "GET" })
+			loaderSource = res and res.Body
+		else
+			loaderSource = HttpService:GetAsync(BASE .. "loader.luau", true)
+		end
+	end
+	return assert(loadstring(loaderSource, "loader.luau"))(BASE)
+end
+
 local ServerScriptService = game:GetService("ServerScriptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")

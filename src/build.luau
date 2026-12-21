@@ -1,7 +1,11 @@
--- Dessine l'interface dans StarterGui (mode Edit, lancé par install.luau).
+-- Dessine l'interface dans StarterGui (mode Edit) ou dans un conteneur cible (mode standalone).
+local options = ...
+local standalone = type(options) == "table" and options.standalone == true
 local StarterGui = game:GetService("StarterGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-assert(not StarterGui:FindFirstChild("Mirage"), "StarterGui.Mirage existe déjà")
+if not standalone then
+	assert(not StarterGui:FindFirstChild("Mirage"), "StarterGui.Mirage existe déjà")
+end
 
 local hex = Color3.fromHex
 local BG, PANEL, CARD = hex("#18191B"), hex("#131416"), hex("#1F2023")
@@ -210,7 +214,12 @@ new("Frame", preview, { Name = "Tracer", AnchorPoint = V(0.5, 1), Position = S(0
 text("TextLabel", preview, "PlayerName", "", 15, MED, TEXT, { AnchorPoint = V(0.5, 1), Position = U(0.5, 0, 0.5, -106), Size = O(200, 20), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
 text("TextLabel", preview, "Distance", "42 m", 14, REG, MUTED, { Position = U(0.5, 10, 0.5, 106), Size = O(60, 18) })
 
--- Raccourci clavier et liaison client-serveur
+if standalone then
+	gui.Parent = options.parent
+	return gui
+end
+
+-- Raccourci clavier et liaison client-serveur (mode Studio)
 local context = new("InputContext", ReplicatedStorage, { Name = "MirageInput" })
 local action = new("InputAction", context, { Name = "ToggleMenu", Type = Enum.InputActionType.Bool })
 new("InputBinding", action, { Name = "Keyboard", KeyCode = Enum.KeyCode.RightShift })

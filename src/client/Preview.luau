@@ -1,8 +1,9 @@
 -- Aperçu : une copie de ton avatar dans un ViewportFrame, avec les repères par-dessus.
+local env = ...
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Anim = require(script.Parent.Anim)
-local Theme = require(script.Parent.Theme)
+local Anim = if env then env.Anim else require(script.Parent.Anim)
+local Theme = if env then env.Theme else require(script.Parent.Theme)
 
 local Preview = {}
 local state = {}
@@ -51,6 +52,9 @@ local function loadAvatar(world)
 	character.Archivable = true
 	local copy = character:Clone()
 	character.Archivable = archivable
+	if not copy then
+		return nil
+	end
 	for _, item in copy:GetDescendants() do
 		if item:IsA("LuaSourceContainer") or item:IsA("ForceField") or item:IsA("Sound") then
 			item:Destroy()
@@ -121,12 +125,15 @@ function Preview.start(row)
 		view.Drag.DragEnd:Connect(function()
 			dragging = false
 		end)
-		RunService.RenderStepped:Connect(function(dt)
+		local renderConn = RunService.RenderStepped:Connect(function(dt)
 			if not dragging then
 				angle += dt * 0.35
 			end
 			local offset = CFrame.Angles(0, angle, 0) * Vector3.new(0, 0, -distance)
 			camera.CFrame = CFrame.lookAt(center + offset, center)
+		end)
+		frame.Destroying:Connect(function()
+			renderConn:Disconnect()
 		end)
 		Anim.tween(view, 0.5, { ImageTransparency = 0 })
 	end)
