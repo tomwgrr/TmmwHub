@@ -3,7 +3,7 @@
   "icon": "controller",
   "cards": [
     {
-      "title": "Visuels",
+      "title": "Visuals",
       "rows": [
         {
           "type": "heading",
@@ -11,7 +11,7 @@
         },
         {
           "type": "roles",
-          "label": "Rôles",
+          "label": "Roles",
           "options": [
             {
               "name": "Innocent",
@@ -32,6 +32,20 @@
         },
         {
           "type": "toggle",
+          "label": "All Esp",
+          "on": true,
+          "preview": "Box"
+        },
+        {
+          "type": "toggle",
+          "label": "Esp Murderer Only"
+        },
+        {
+          "type": "toggle",
+          "label": "Esp Sheriff Only"
+        },
+        {
+          "type": "toggle",
           "label": "Gun ESP",
           "id": "gunesp",
           "on": true,
@@ -39,23 +53,48 @@
         },
         {
           "type": "heading",
-          "text": "Repères"
+          "text": "Chams"
         },
         {
           "type": "toggle",
-          "label": "Boîte",
+          "label": "All Cham",
           "on": true,
-          "preview": "Box"
+          "preview": "Chams"
         },
         {
           "type": "toggle",
-          "label": "Pseudo",
+          "label": "Cham Murderer Only"
+        },
+        {
+          "type": "toggle",
+          "label": "Cham Sheriff Only"
+        },
+        {
+          "type": "toggle",
+          "label": "Cham Coins"
+        },
+        {
+          "type": "slider",
+          "label": "Cham Opacity (%)",
+          "min": 0,
+          "max": 100,
+          "value": 70,
+          "suffix": "",
+          "effect": "chamOpacity"
+        },
+        {
+          "type": "heading",
+          "text": "Effects"
+        },
+        {
+          "type": "toggle",
+          "label": "Names",
           "on": true,
           "preview": "PlayerName"
         },
         {
           "type": "toggle",
-          "label": "Barre de vie",
+          "label": "Health Bar",
           "on": true,
           "preview": "Health"
         },
@@ -66,12 +105,12 @@
         },
         {
           "type": "toggle",
-          "label": "Ligne",
+          "label": "Tracers",
           "preview": "Tracer"
         },
         {
           "type": "slider",
-          "label": "Portée",
+          "label": "Render Distance",
           "min": 50,
           "max": 2000,
           "value": 750,
@@ -80,7 +119,7 @@
       ]
     },
     {
-      "title": "Aperçu",
+      "title": "Preview",
       "rows": [
         {
           "type": "preview"
@@ -88,7 +127,7 @@
       ]
     },
     {
-      "title": "Farm",
+      "title": "Auto Farm",
       "rows": [
         {
           "type": "toggle",
@@ -100,19 +139,28 @@
           "label": "Reset when full"
         },
         {
+          "type": "choice",
+          "label": "Farm Mode",
+          "options": [
+            "Nearest",
+            "Random",
+            "Safe"
+          ]
+        },
+        {
           "type": "slider",
-          "label": "Vitesse",
+          "label": "Speed",
           "min": 1,
           "max": 30,
           "value": 12,
           "suffix": "",
           "warnAbove": 12,
-          "warning": "Attention : risqué d'augmenter"
+          "warning": "Warning: risky to increase"
         }
       ]
     },
     {
-      "title": "Arme",
+      "title": "Gun",
       "rows": [
         {
           "type": "toggle",
@@ -123,6 +171,31 @@
           "type": "button",
           "label": "Grab gun",
           "id": "grabgun"
+        },
+        {
+          "type": "toggle",
+          "label": "Notify when dropped"
+        }
+      ]
+    },
+    {
+      "title": "Round",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Show Round Timer"
+        },
+        {
+          "type": "toggle",
+          "label": "Notify Roles"
+        },
+        {
+          "type": "button",
+          "label": "Teleport to Lobby"
+        },
+        {
+          "type": "button",
+          "label": "Teleport to Map"
         }
       ]
     }

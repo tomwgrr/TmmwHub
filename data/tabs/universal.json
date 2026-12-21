@@ -3,75 +3,138 @@
   "icon": "globe-simplified",
   "cards": [
     {
-      "title": "Mouvement",
+      "title": "Movement",
       "rows": [
         {
           "type": "toggle",
-          "label": "Vitesse"
+          "label": "WalkSpeed"
         },
         {
           "type": "slider",
-          "label": "Multiplicateur",
-          "min": 1,
-          "max": 10,
-          "value": 2,
-          "suffix": "x"
+          "label": "WalkSpeed Value",
+          "min": 16,
+          "max": 200,
+          "value": 16,
+          "suffix": ""
         },
         {
           "type": "toggle",
-          "label": "Saut infini"
+          "label": "JumpPower"
         },
         {
           "type": "slider",
-          "label": "Hauteur de saut",
+          "label": "JumpPower Value",
+          "min": 50,
+          "max": 300,
+          "value": 50,
+          "suffix": ""
+        },
+        {
+          "type": "toggle",
+          "label": "Infinite Jump"
+        },
+        {
+          "type": "toggle",
+          "label": "Noclip"
+        }
+      ]
+    },
+    {
+      "title": "Fly",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Fly"
+        },
+        {
+          "type": "slider",
+          "label": "Fly Speed",
           "min": 10,
           "max": 200,
           "value": 50,
+          "suffix": ""
+        },
+        {
+          "type": "choice",
+          "label": "Fly Mode",
+          "options": [
+            "Normal",
+            "Smooth",
+            "CFrame"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Camera",
+      "rows": [
+        {
+          "type": "slider",
+          "label": "Field of View",
+          "min": 30,
+          "max": 120,
+          "value": 70,
+          "suffix": ""
+        },
+        {
+          "type": "toggle",
+          "label": "Unlock Zoom"
+        },
+        {
+          "type": "toggle",
+          "label": "Freecam"
+        }
+      ]
+    },
+    {
+      "title": "World",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Fullbright"
+        },
+        {
+          "type": "toggle",
+          "label": "No Fog"
+        },
+        {
+          "type": "slider",
+          "label": "Time of Day",
+          "min": 0,
+          "max": 24,
+          "value": 14,
+          "suffix": " h"
+        },
+        {
+          "type": "slider",
+          "label": "Gravity",
+          "min": 0,
+          "max": 300,
+          "value": 196,
           "suffix": ""
         }
       ]
     },
     {
-      "title": "Vol",
+      "title": "Player",
       "rows": [
         {
           "type": "toggle",
-          "label": "Voler"
-        },
-        {
-          "type": "choice",
-          "label": "Style",
-          "options": [
-            "Lent",
-            "Normal",
-            "Rapide"
-          ]
-        },
-        {
-          "type": "toggle",
-          "label": "Traverser les murs"
-        }
-      ]
-    },
-    {
-      "title": "Confort",
-      "rows": [
-        {
-          "type": "toggle",
-          "label": "Anti-inactivité",
+          "label": "Anti AFK",
           "on": true
         },
         {
-          "type": "toggle",
-          "label": "Plein jour"
+          "type": "textbox",
+          "label": "Target Player",
+          "placeholder": "Username"
         },
         {
-          "type": "slider",
-          "label": "Limite d'images",
-          "min": 30,
-          "max": 240,
-          "value": 144,
-          "suffix": " ips"
+          "type": "button",
+          "label": "Spectate"
+        },
+        {
+          "type": "button",
+          "label": "Teleport to Player"
         }
       ]
     }

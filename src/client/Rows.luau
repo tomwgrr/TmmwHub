@@ -26,6 +26,9 @@ local effects = {
 	volume = function(value)
 		sound.volume = value / 100
 	end,
+	chamOpacity = function(value)
+		Preview.setChamOpacity(value / 100)
+	end,
 	soundName = function(value)
 		sound.name = value
 	end,
@@ -863,6 +866,35 @@ function Rows.swatches(info, parent, data)
 		end,
 		set = function(value)
 			Theme.setAccent(Color3.fromHex(value))
+		end,
+	}
+	return row
+end
+
+function Rows.textbox(info, parent)
+	local row = clone("TextRow", parent)
+	local box = row.Box
+	row.Label.Text = info.label
+	box.PlaceholderText = info.placeholder or ""
+	local value = ""
+	box.Focused:Connect(function()
+		Anim.tween(box.Line, 0.2, { Color = Theme.muted })
+	end)
+	box.FocusLost:Connect(function()
+		value = box.Text:sub(1, 100)
+		if not utf8.len(value) then
+			value = "" -- coupé au milieu d'un caractère spécial
+		end
+		box.Text = value
+		Anim.tween(box.Line, 0.2, { Color = Theme.bg })
+	end)
+	items[info.id] = {
+		get = function()
+			return value
+		end,
+		set = function(new)
+			value = tostring(new or "")
+			box.Text = value
 		end,
 	}
 	return row

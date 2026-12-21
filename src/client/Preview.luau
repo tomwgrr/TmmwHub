@@ -10,6 +10,7 @@ local state = {}
 local frame
 local roleColor -- couleur du rôle affiché, sinon celle du thème
 local cycleId = 0
+local chamOpacity = 0.7
 
 -- Chaque repère a sa propre animation d'apparition.
 local show = {
@@ -25,6 +26,11 @@ local show = {
 	end,
 	Health = function(on, t)
 		Anim.tween(frame.Health, t, { Size = UDim2.fromOffset(4, if on then 200 else 0) })
+	end,
+	Chams = function(on, t)
+		-- Teinte l'avatar avec la couleur du rôle.
+		local color = if on then Color3.new(1, 1, 1):Lerp(roleColor or Theme.accent, chamOpacity) else Color3.new(1, 1, 1)
+		Anim.tween(frame.View, t, { ImageColor3 = color })
 	end,
 	Gun = function(on, t)
 		local transparency = if on then 0 else 1
@@ -50,6 +56,14 @@ local function paint(t)
 	Anim.tween(frame.Box.Line, t, { Color = color })
 	Anim.tween(frame.Tracer, t, { BackgroundColor3 = color })
 	Anim.tween(frame.PlayerName, t, { TextColor3 = roleColor or Theme.text })
+	show.Chams(state.Chams == true, t)
+end
+
+function Preview.setChamOpacity(value)
+	chamOpacity = value
+	if frame then
+		show.Chams(state.Chams == true, 0.2)
+	end
 end
 
 -- Une couleur : fixe. Plusieurs : l'aperçu passe de l'une à l'autre. Aucune : couleur du thème.

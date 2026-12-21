@@ -3,25 +3,25 @@
   "icon": "speech-bubble-align-left",
   "cards": [
     {
-      "title": "Rôles",
+      "title": "Roles",
       "rows": [
         {
           "type": "toggle",
-          "label": "Révéler les rôles",
+          "label": "Reveal Roles",
           "id": "rolechat"
         },
         {
           "type": "choice",
-          "label": "Révéler",
+          "label": "Reveal",
           "options": [
             "Murderer",
             "Sheriff",
-            "Les deux"
+            "Both"
           ]
         },
         {
           "type": "button",
-          "label": "Envoyer dans le chat",
+          "label": "Send in Chat",
           "id": "sendroles"
         }
       ]
@@ -30,12 +30,29 @@
       "title": "Messages",
       "rows": [
         {
-          "type": "toggle",
-          "label": "Afficher l'heure"
+          "type": "textbox",
+          "label": "Message",
+          "placeholder": "Your message"
         },
         {
           "type": "toggle",
-          "label": "Masquer le spam"
+          "label": "Repeat Message"
+        },
+        {
+          "type": "slider",
+          "label": "Delay",
+          "min": 1,
+          "max": 60,
+          "value": 10,
+          "suffix": " s"
+        },
+        {
+          "type": "toggle",
+          "label": "Show Timestamps"
+        },
+        {
+          "type": "toggle",
+          "label": "Chat Logs"
         }
       ]
     }

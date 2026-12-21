@@ -4,19 +4,44 @@
   "highlight": true,
   "cards": [
     {
-      "title": "Avantages",
+      "title": "Premium",
       "rows": [
         {
           "type": "toggle",
-          "label": "Badge dans le chat"
+          "label": "Priority Queue"
         },
         {
           "type": "toggle",
-          "label": "Pseudo en couleur"
+          "label": "Premium Tag"
         },
         {
           "type": "toggle",
-          "label": "Effet de particules"
+          "label": "Rainbow Name"
+        },
+        {
+          "type": "toggle",
+          "label": "Particle Effect"
+        }
+      ]
+    },
+    {
+      "title": "Premium Farm",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Fast Farm"
+        },
+        {
+          "type": "toggle",
+          "label": "Farm While AFK"
+        },
+        {
+          "type": "slider",
+          "label": "Farm Radius",
+          "min": 10,
+          "max": 500,
+          "value": 150,
+          "suffix": " m"
         }
       ]
     },
@@ -27,18 +52,18 @@
           "type": "choice",
           "label": "Badge",
           "options": [
-            "Étoile",
-            "Couronne",
-            "Lune"
+            "Star",
+            "Crown",
+            "Moon"
           ]
         },
         {
           "type": "slider",
-          "label": "Intensité",
+          "label": "Intensity (%)",
           "min": 0,
           "max": 100,
           "value": 60,
-          "suffix": " %"
+          "suffix": ""
         }
       ]
     }

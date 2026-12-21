@@ -43,6 +43,6 @@ Si `install.luau` est lancé en jeu ou via un exécuteur, il bascule automatique
 
 Crée un fichier dans `data/tabs/` et ajoute son chemin dans `manifest.json`. Aucune réinstallation n'est nécessaire.
 
-Types de ligne : `toggle`, `slider`, `choice`, `key`, `swatches`, `roles`, `button`, `heading`, `note`, `banners`, `changelog`, `configList`, `configEdit`, `preview`.
+Types de ligne : `toggle`, `slider`, `choice`, `key`, `swatches`, `roles`, `button`, `textbox`, `heading`, `note`, `banners`, `changelog`, `configList`, `configEdit`, `preview`.
 
 GitHub garde les fichiers en cache environ 5 minutes : une modification peut mettre un peu de temps à apparaître.

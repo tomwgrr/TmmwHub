@@ -3,29 +3,47 @@
   "icon": "crosshairs",
   "cards": [
     {
-      "title": "Assistance",
+      "title": "Server Sniper",
       "rows": [
         {
-          "type": "toggle",
-          "label": "Aide à la visée"
+          "type": "textbox",
+          "label": "Username",
+          "placeholder": "Player to find"
+        },
+        {
+          "type": "button",
+          "label": "Find Player"
         },
         {
           "type": "toggle",
-          "label": "Cible visible seulement",
+          "label": "Auto Join"
+        }
+      ]
+    },
+    {
+      "title": "Aim",
+      "rows": [
+        {
+          "type": "toggle",
+          "label": "Aim Assist"
+        },
+        {
+          "type": "toggle",
+          "label": "Visible Only",
           "on": true
         },
         {
           "type": "choice",
-          "label": "Zone",
+          "label": "Target Part",
           "options": [
-            "Tête",
-            "Torse",
-            "Au hasard"
+            "Head",
+            "Torso",
+            "Random"
           ]
         },
         {
           "type": "slider",
-          "label": "Douceur",
+          "label": "Smoothness",
           "min": 1,
           "max": 20,
           "value": 8,
@@ -34,15 +52,15 @@
       ]
     },
     {
-      "title": "Champ de vision",
+      "title": "Fov Circle",
       "rows": [
         {
           "type": "toggle",
-          "label": "Afficher le cercle"
+          "label": "Show Circle"
         },
         {
           "type": "slider",
-          "label": "Rayon",
+          "label": "Radius",
           "min": 10,
           "max": 300,
           "value": 120,
@@ -50,7 +68,7 @@
         },
         {
           "type": "slider",
-          "label": "Épaisseur",
+          "label": "Thickness",
           "min": 1,
           "max": 6,
           "value": 2,
@@ -59,15 +77,15 @@
       ]
     },
     {
-      "title": "Tir",
+      "title": "Shoot",
       "rows": [
         {
           "type": "toggle",
-          "label": "Tir automatique"
+          "label": "Auto Shoot"
         },
         {
           "type": "slider",
-          "label": "Délai",
+          "label": "Shoot Delay",
           "min": 0,
           "max": 500,
           "value": 90,

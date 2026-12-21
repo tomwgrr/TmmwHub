@@ -34,7 +34,7 @@
         },
         {
           "type": "key",
-          "label": "Révéler les rôles",
+          "label": "Reveal Roles",
           "action": "rolechat"
         },
         {

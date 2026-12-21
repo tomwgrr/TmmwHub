@@ -251,6 +251,13 @@ pad(configItem, 12, 0)
 new("Frame", configItem, { Name = "Mark", AnchorPoint = V(0, 0.5), Position = U(0, -12, 0.5, 0), Size = O(3, 0), BackgroundColor3 = ACCENT })
 text("TextLabel", configItem, "State", "", 14, MED, MUTED, { AnchorPoint = V(1, 0), Position = S(1, 0), Size = U(0, 80, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
 
+local textRow = strip("TextRow")
+rowLabel(textRow, 260)
+local textBox = chip("TextBox", textRow, "Box", 240)
+textBox.ClearTextOnFocus = false
+textBox.ClipsDescendants = true
+textBox.PlaceholderColor3 = MUTED
+
 local swatches = strip("Swatches")
 rowLabel(swatches, 220)
 local swatchList = new("Frame", swatches, { Name = "List", AnchorPoint = V(1, 0), Position = U(1, -10, 0, 6), Size = O(200, 26), BackgroundTransparency = 1 })

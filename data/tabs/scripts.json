@@ -3,28 +3,53 @@
   "icon": "code",
   "cards": [
     {
-      "title": "Serveur",
+      "title": "Popular",
       "rows": [
         {
           "type": "button",
-          "label": "Rejoindre à nouveau"
+          "label": "Admin Commands"
         },
         {
           "type": "button",
-          "label": "Changer de serveur"
+          "label": "Emote Menu"
+        },
+        {
+          "type": "button",
+          "label": "Animation Changer"
+        },
+        {
+          "type": "button",
+          "label": "FPS Booster"
         }
       ]
     },
     {
-      "title": "Personnage",
+      "title": "Server",
       "rows": [
         {
           "type": "button",
-          "label": "Réapparaître"
+          "label": "Rejoin"
         },
         {
           "type": "button",
-          "label": "Recharger l'avatar"
+          "label": "Server Hop"
+        },
+        {
+          "type": "button",
+          "label": "Smallest Server"
+        }
+      ]
+    },
+    {
+      "title": "Character",
+      "rows": [
+        {
+          "type": "button",
+          "label": "Reset Character"
+        },
+        {
+          "type": "button",
+          "label": "Refresh Avatar"
         }
       ]
     }
