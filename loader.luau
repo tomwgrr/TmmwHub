@@ -7,7 +7,13 @@ end
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
+local function noCache(url)
+	local sep = if url:find("?", 1, true) then "&" else "?"
+	return url .. sep .. "v=" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
+end
+
 local function httpGet(url)
+	url = noCache(url)
 	local ok, body = pcall(function()
 		return game:HttpGet(url)
 	end)
@@ -20,7 +26,7 @@ local function httpGet(url)
 		or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
 		or (type(http) == "table" and type(http.request) == "function" and http.request)
 	if req then
-		local res = req({ Url = url, Method = "GET" })
+		local res = req({ Url = url, Method = "GET", Headers = { ["Cache-Control"] = "no-cache" } })
 		if type(res) == "table" and type(res.Body) == "string" and (res.StatusCode == nil or (res.StatusCode >= 200 and res.StatusCode < 300)) then
 			return res.Body
 		end

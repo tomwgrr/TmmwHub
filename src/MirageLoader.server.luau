@@ -6,11 +6,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local remote = ReplicatedStorage:WaitForChild("MirageGetData")
 local baseUrl = script:GetAttribute("BaseUrl")
 
+local function noCache(url)
+	local sep = if url:find("?", 1, true) then "&" else "?"
+	return url .. sep .. "v=" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
+end
+
 local function fetchJson(path)
 	local lastError
 	for attempt = 1, 3 do
 		local ok, result = pcall(function()
-			return HttpService:JSONDecode(HttpService:GetAsync(baseUrl .. path))
+			return HttpService:JSONDecode(HttpService:GetAsync(noCache(baseUrl .. path), true))
 		end)
 		if ok then
 			return result

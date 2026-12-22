@@ -7,10 +7,16 @@ end
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
+local function noCache(url)
+	local sep = if url:find("?", 1, true) then "&" else "?"
+	return url .. sep .. "v=" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999))
+end
+
 -- Hors mode Edit de Studio (exécuteur, jeu lancé, Studio Play), on passe au loader client.
 if not RunService:IsStudio() or RunService:IsRunning() then
+	local loaderUrl = noCache(BASE .. "loader.luau")
 	local ok, loaderSource = pcall(function()
-		return game:HttpGet(BASE .. "loader.luau")
+		return game:HttpGet(loaderUrl)
 	end)
 	if not ok or type(loaderSource) ~= "string" then
 		local req = (type(request) == "function" and request)
@@ -18,10 +24,10 @@ if not RunService:IsStudio() or RunService:IsRunning() then
 			or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
 			or (type(http) == "table" and type(http.request) == "function" and http.request)
 		if req then
-			local res = req({ Url = BASE .. "loader.luau", Method = "GET" })
+			local res = req({ Url = loaderUrl, Method = "GET", Headers = { ["Cache-Control"] = "no-cache" } })
 			loaderSource = res and res.Body
 		else
-			loaderSource = HttpService:GetAsync(BASE .. "loader.luau", true)
+			loaderSource = HttpService:GetAsync(loaderUrl, true)
 		end
 	end
 	return assert(loadstring(loaderSource, "loader.luau"))(BASE)
@@ -33,7 +39,7 @@ local StarterGui = game:GetService("StarterGui")
 
 -- Tout télécharger d'abord : si une requête rate, la place n'est pas modifiée.
 local function get(path)
-	return HttpService:GetAsync(BASE .. path, true)
+	return HttpService:GetAsync(noCache(BASE .. path), true)
 end
 local build = assert(loadstring(get("src/build.luau"), "build.luau"))
 local clientSource = get("src/client/init.client.luau")
