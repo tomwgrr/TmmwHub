@@ -19,6 +19,7 @@ local function getHandler(id: string)
 
 	local relPath = index[id]
 	if not relPath then
+		warn("[Mirage] Aucun fichier logique dans index.luau pour : " .. tostring(id))
 		Logic.handlers[id] = MISSING
 		return nil
 	end
@@ -38,6 +39,8 @@ local function getHandler(id: string)
 
 	if not ok then
 		warn("[Mirage] Impossible de charger la logique (" .. relPath .. ") : " .. tostring(fn))
+	else
+		warn("[Mirage] Le fichier logique (" .. relPath .. ") doit retourner une fonction, reçu : " .. typeof(fn))
 	end
 	Logic.handlers[id] = MISSING
 	return nil
