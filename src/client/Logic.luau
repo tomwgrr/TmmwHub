@@ -3,7 +3,6 @@ local env = ...
 
 local index = if env and env.logicIndex then env.logicIndex else require(script.Parent:WaitForChild("logic"):WaitForChild("index"))
 local logicFolder = if not env then script.Parent:WaitForChild("logic") else nil
-local MISSING = newproxy(false)
 
 local Logic = {
 	state = {},
@@ -14,13 +13,12 @@ local Logic = {
 local function getHandler(id: string)
 	local cached = Logic.handlers[id]
 	if cached ~= nil then
-		return if cached == MISSING then nil else cached
+		return cached
 	end
 
 	local relPath = index[id]
 	if not relPath then
 		warn("[Mirage] Aucun fichier logique dans index.luau pour : " .. tostring(id))
-		Logic.handlers[id] = MISSING
 		return nil
 	end
 
@@ -42,7 +40,6 @@ local function getHandler(id: string)
 	else
 		warn("[Mirage] Le fichier logique (" .. relPath .. ") doit retourner une fonction, reçu : " .. typeof(fn))
 	end
-	Logic.handlers[id] = MISSING
 	return nil
 end
 

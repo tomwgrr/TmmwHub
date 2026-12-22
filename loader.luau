@@ -36,6 +36,22 @@ local function httpGet(url)
 	return HttpService:GetAsync(url, true)
 end
 
+-- raw.githubusercontent.com ignore souvent ?v= sur la branche main (cache Fastly ~5 min).
+-- On résout donc le dernier commit SHA via l'API GitHub pour avoir instantanément la dernière version.
+do
+	local owner, repo, branch = BASE:match("^https?://raw%.githubusercontent%.com/([^/]+)/([^/]+)/([^/]+)/$")
+	if owner and repo and branch and not branch:match("^%x%x%x%x%x%x%x+$") then
+		local ok, sha = pcall(function()
+			local body = httpGet("https://api.github.com/repos/" .. owner .. "/" .. repo .. "/commits/" .. branch)
+			local parsed = HttpService:JSONDecode(body)
+			return type(parsed) == "table" and type(parsed.sha) == "string" and parsed.sha or nil
+		end)
+		if ok and sha then
+			BASE = "https://raw.githubusercontent.com/" .. owner .. "/" .. repo .. "/" .. sha .. "/"
+		end
+	end
+end
+
 local function fetchAll(paths)
 	local results, pending, failure = {}, #paths, nil
 	for i, path in paths do

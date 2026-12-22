@@ -41,6 +41,21 @@ local StarterGui = game:GetService("StarterGui")
 local function get(path)
 	return HttpService:GetAsync(noCache(BASE .. path), true)
 end
+
+-- Résout le dernier commit SHA pour éviter le cache ~5 min de raw.githubusercontent.com sur main.
+do
+	local owner, repo, branch = BASE:match("^https?://raw%.githubusercontent%.com/([^/]+)/([^/]+)/([^/]+)/$")
+	if owner and repo and branch and not branch:match("^%x%x%x%x%x%x%x+$") then
+		local ok, sha = pcall(function()
+			local body = HttpService:GetAsync(noCache("https://api.github.com/repos/" .. owner .. "/" .. repo .. "/commits/" .. branch), true)
+			local parsed = HttpService:JSONDecode(body)
+			return type(parsed) == "table" and type(parsed.sha) == "string" and parsed.sha or nil
+		end)
+		if ok and sha then
+			BASE = "https://raw.githubusercontent.com/" .. owner .. "/" .. repo .. "/" .. sha .. "/"
+		end
+	end
+end
 local build = assert(loadstring(get("src/build.luau"), "build.luau"))
 local clientSource = get("src/client/init.client.luau")
 local modules = {}
