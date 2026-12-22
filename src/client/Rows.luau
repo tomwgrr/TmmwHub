@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Anim = if env then env.Anim else require(script.Parent.Anim)
+local Logic = if env then env.Logic else require(script.Parent.Logic)
 local Notify = if env then env.Notify else require(script.Parent.Notify)
 local Preview = if env then env.Preview else require(script.Parent.Preview)
 local Theme = if env then env.Theme else require(script.Parent.Theme)
@@ -84,6 +85,7 @@ function Rows.toggle(info, parent)
 			Preview.set(info.preview, on, instant)
 		end
 		runEffect(info, on)
+		Logic.set(info.id, on, instant == true)
 	end
 
 	local function setHeld(value)
@@ -174,6 +176,7 @@ function Rows.slider(info, parent)
 		paint()
 		-- Au relâchement seulement : changer la taille du menu pendant le geste le ferait trembler.
 		runEffect(info, value)
+		Logic.set(info.id, value, false)
 		Rows.click()
 	end)
 	Anim.hover(row.Hit, function(value_)
@@ -188,6 +191,7 @@ function Rows.slider(info, parent)
 	box.FocusLost:Connect(function()
 		set(tonumber((box.Text:match("%-?%d+"))) or value, 0.3)
 		runEffect(info, value)
+		Logic.set(info.id, value, false)
 	end)
 
 	Theme.onAccent(function()
@@ -195,6 +199,7 @@ function Rows.slider(info, parent)
 	end)
 	set(value, 0)
 	runEffect(info, value)
+	Logic.set(info.id, value, true)
 	items[info.id] = {
 		get = function()
 			return value
@@ -202,6 +207,7 @@ function Rows.slider(info, parent)
 		set = function(new)
 			set(tonumber(new) or info.value, 0.35)
 			runEffect(info, value)
+			Logic.set(info.id, value, false)
 		end,
 	}
 	return row
@@ -254,6 +260,7 @@ function Rows.choice(info, parent)
 			paint()
 			setOpen(false)
 			runEffect(info, option)
+			Logic.set(info.id, option, false)
 			Rows.click()
 		end)
 	end
@@ -266,6 +273,7 @@ function Rows.choice(info, parent)
 		setOpen(not isOpen)
 	end)
 	Theme.onAccent(paint)
+	Logic.set(info.id, info.options[selected], true)
 	items[info.id] = {
 		get = function()
 			return info.options[selected]
@@ -275,6 +283,7 @@ function Rows.choice(info, parent)
 			pick.Text = info.options[selected]
 			paint()
 			runEffect(info, info.options[selected])
+			Logic.set(info.id, info.options[selected], false)
 		end,
 	}
 	return row
@@ -324,7 +333,7 @@ function Rows.key(info, parent)
 	binds[info.action] = bind
 	row.Label.Text = info.label
 
-	function bind.set(name)
+	function bind.set(name, silent)
 		local ok, keyCode = pcall(function()
 			return Enum.KeyCode[name]
 		end)
@@ -337,8 +346,9 @@ function Rows.key(info, parent)
 		if isMenu then
 			setMenuKey(keyCode)
 		end
+		Logic.set(info.id, if bind.key then bind.key.Name else "None", silent == true)
 	end
-	bind.set(info.key or "None")
+	bind.set(info.key or "None", true)
 	items[info.id] = {
 		get = function()
 			return if bind.key then bind.key.Name else "None"
@@ -485,6 +495,7 @@ end
 function Rows.button(info, parent)
 	local row = clone("ButtonRow", parent)
 	local _, press = makeButton(row, info.label, 0, 1, function()
+		Logic.trigger(info.id)
 		if not info.quiet then
 			Notify.toast(info.label, true, "Sans effet")
 		end
@@ -852,6 +863,7 @@ function Rows.swatches(info, parent, data)
 		swatch.Fill.BackgroundColor3 = color
 		swatch.Activated:Connect(function()
 			Theme.setAccent(color)
+			Logic.set(info.id, color, false)
 		end)
 		Theme.onAccent(function()
 			local selected = Theme.accent == color
@@ -860,12 +872,15 @@ function Rows.swatches(info, parent, data)
 			swatch.Ring.Color = color
 		end)
 	end
+	Logic.set(info.id, Theme.accent, true)
 	items[info.id] = {
 		get = function()
 			return Theme.accent:ToHex()
 		end,
 		set = function(value)
-			Theme.setAccent(Color3.fromHex(value))
+			local color = Color3.fromHex(value)
+			Theme.setAccent(color)
+			Logic.set(info.id, color, false)
 		end,
 	}
 	return row
@@ -887,7 +902,9 @@ function Rows.textbox(info, parent)
 		end
 		box.Text = value
 		Anim.tween(box.Line, 0.2, { Color = Theme.bg })
+		Logic.set(info.id, value, false)
 	end)
+	Logic.set(info.id, value, true)
 	items[info.id] = {
 		get = function()
 			return value
@@ -895,6 +912,7 @@ function Rows.textbox(info, parent)
 		set = function(new)
 			value = tostring(new or "")
 			box.Text = value
+			Logic.set(info.id, value, false)
 		end,
 	}
 	return row
@@ -918,6 +936,16 @@ function Rows.roles(info, parent)
 			end
 		end
 		Preview.setColors(colors, first)
+	end
+
+	local function getNames()
+		local names = {}
+		for i, option in info.options do
+			if selected[i] then
+				table.insert(names, option.name)
+			end
+		end
+		return names
 	end
 
 	for i, option in info.options do
@@ -949,26 +977,21 @@ function Rows.roles(info, parent)
 			paint(0.3)
 			Rows.click()
 			updatePreview(i)
+			Logic.set(info.id, getNames(), false)
 		end)
 		paint(0)
 	end
 	updatePreview()
+	Logic.set(info.id, getNames(), true)
 	items[info.id] = {
-		get = function()
-			local names = {}
-			for i, option in info.options do
-				if selected[i] then
-					table.insert(names, option.name)
-				end
-			end
-			return names
-		end,
+		get = getNames,
 		set = function(names)
 			for i, option in info.options do
 				selected[i] = table.find(names, option.name) ~= nil
 				painters[i](0.3)
 			end
 			updatePreview()
+			Logic.set(info.id, getNames(), false)
 		end,
 	}
 	return row

@@ -134,8 +134,12 @@ local function getGuiParent()
 	return player:WaitForChild("PlayerGui")
 end
 
-local moduleNames = { "Anim", "Theme", "Window", "Notify", "Preview", "Rows" }
+local logicNames = { "MM2", "Universal", "Scripts", "Premium", "Settings", "Chat", "Audios", "Control", "Sniper", "TradeBot" }
+local moduleNames = { "Anim", "Theme", "Window", "Notify", "Preview", "Logic", "Rows" }
 local scriptPaths = { "src/build.luau", "src/client/init.client.luau" }
+for _, name in logicNames do
+	table.insert(scriptPaths, "src/client/logic/" .. name .. ".luau")
+end
 for _, name in moduleNames do
 	table.insert(scriptPaths, "src/client/" .. name .. ".luau")
 end
@@ -163,10 +167,18 @@ local env = {
 		enabled = true,
 	},
 	loadData = loadData,
+	logic = {},
 }
 
+local offset = 2
+for i, name in logicNames do
+	local chunk = assert(loadstring(sources[offset + i], "logic/" .. name .. ".luau"))
+	env.logic[name] = chunk(env)
+end
+
+offset += #logicNames
 for i, name in moduleNames do
-	local chunk = assert(loadstring(sources[i + 2], name .. ".luau"))
+	local chunk = assert(loadstring(sources[offset + i], name .. ".luau"))
 	env[name] = chunk(env)
 end
 

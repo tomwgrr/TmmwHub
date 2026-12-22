@@ -38,8 +38,12 @@ end
 local build = assert(loadstring(get("src/build.luau"), "build.luau"))
 local clientSource = get("src/client/init.client.luau")
 local modules = {}
-for _, name in { "Anim", "Theme", "Window", "Notify", "Preview", "Rows" } do
+for _, name in { "Anim", "Theme", "Window", "Notify", "Preview", "Logic", "Rows" } do
 	modules[name] = get("src/client/" .. name .. ".luau")
+end
+local logicModules = {}
+for _, name in { "MM2", "Universal", "Scripts", "Premium", "Settings", "Chat", "Audios", "Control", "Sniper", "TradeBot" } do
+	logicModules[name] = get("src/client/logic/" .. name .. ".luau")
 end
 local serverSource = get("src/MirageLoader.server.luau")
 local configsSource = get("src/MirageConfigs.server.luau")
@@ -68,6 +72,15 @@ for name, source in modules do
 	module.Source = source
 	module.Parent = client
 end
+local logicFolder = Instance.new("Folder")
+logicFolder.Name = "logic"
+for name, source in logicModules do
+	local module = Instance.new("ModuleScript")
+	module.Name = name
+	module.Source = source
+	module.Parent = logicFolder
+end
+logicFolder.Parent = client
 client.Parent = gui
 
 local server = Instance.new("Script")
