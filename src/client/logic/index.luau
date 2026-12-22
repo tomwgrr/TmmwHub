@@ -68,6 +68,7 @@ return {
 	["Premium/Badge"] = "Premium/Badge",
 	["Premium/Intensity (%)"] = "Premium/Intensity",
 	-- Settings
+	["Settings/Btn Test"] = "Settings/BtnTest",
 	["Settings/Thème"] = "Settings/Theme",
 	["Settings/Couleur"] = "Settings/Couleur",
 	["Settings/Taille du menu"] = "Settings/TailleDuMenu",

@@ -6,6 +6,11 @@
       "title": "Apparence",
       "rows": [
         {
+          "type": "toggle",
+          "label": "Btn Test",
+          "desc": "Bouton de test qui affiche 'btn on' ou 'btn off' dans la console."
+        },
+        {
           "type": "choice",
           "label": "Thème",
           "options": [
