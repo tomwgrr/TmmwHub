@@ -20,12 +20,11 @@ return function(enabled, state)
 
     local connections = {}
     local diedConnections = {}
-    local highlights = {}
     local espBoxes = {}
     local playerData = {}
 
     local BOX_COLOR = Color3.fromRGB(70, 145, 255)
-    local MAX_DISTANCE = 250 -- portée max en studs
+    local MAX_DISTANCE = 250
 
     local playerGui = LocalPlayer:WaitForChild("PlayerGui")
     local gui = Instance.new("ScreenGui")
@@ -35,12 +34,7 @@ return function(enabled, state)
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     gui.Parent = playerGui
 
-    local function removeVisuals(key)
-        local hl = highlights[key]
-        if hl then
-            hl:Destroy()
-            highlights[key] = nil
-        end
+    local function removeBox(key)
         local boxData = espBoxes[key]
         if boxData then
             boxData.box:Destroy()
@@ -117,43 +111,26 @@ return function(enabled, state)
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         if humanoid then
             diedConnections[player.Name] = humanoid.Died:Connect(function()
-                removeVisuals(player.Name)
+                removeBox(player.Name)
             end)
         end
     end
 
     local function applyVisuals(player)
         if player == LocalPlayer then
-            removeVisuals(player.Name)
+            removeBox(player.Name)
             return
         end
 
         local character = player.Character
         local camera = workspace.CurrentCamera
         if not character or not isSheriff(player) or not isAlive(character) or not isInRange(character, camera) then
-            removeVisuals(player.Name)
+            removeBox(player.Name)
             return
         end
 
         bindDied(player, character)
         ensureBox(player)
-
-        local hl = highlights[player.Name]
-        if not hl or hl.Parent ~= character then
-            if hl then
-                hl:Destroy()
-            end
-            hl = Instance.new("Highlight")
-            hl.Name = "AdminSheriffChams"
-            hl.FillColor = BOX_COLOR
-            hl.OutlineColor = BOX_COLOR
-            hl.FillTransparency = 0.35
-            hl.OutlineTransparency = 1
-            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-            hl.Adornee = character
-            hl.Parent = character
-            highlights[player.Name] = hl
-        end
     end
 
     local function refreshAll()
@@ -175,7 +152,7 @@ return function(enabled, state)
         if data.Removed and type(data.Removed) == "table" then
             for key in pairs(data.Removed) do
                 playerData[key] = nil
-                removeVisuals(key)
+                removeBox(key)
                 clearDiedConnection(key)
             end
         end
@@ -189,7 +166,7 @@ return function(enabled, state)
             if key ~= "Removed" then
                 if value == nil then
                     playerData[key] = nil
-                    removeVisuals(key)
+                    removeBox(key)
                     clearDiedConnection(key)
                 else
                     playerData[key] = value
@@ -244,13 +221,13 @@ return function(enabled, state)
             if player ~= LocalPlayer then
                 local character = player.Character
                 if not character or not isSheriff(player) or not isAlive(character) or not isInRange(character, camera) then
-                    if espBoxes[player.Name] or highlights[player.Name] then
-                        removeVisuals(player.Name)
+                    if espBoxes[player.Name] then
+                        removeBox(player.Name)
                     end
                     continue
                 end
 
-                if not espBoxes[player.Name] or not highlights[player.Name] then
+                if not espBoxes[player.Name] then
                     applyVisuals(player)
                 end
 
@@ -297,7 +274,7 @@ return function(enabled, state)
             end))
             table.insert(connections, player.CharacterRemoving:Connect(function()
                 clearDiedConnection(player.Name)
-                removeVisuals(player.Name)
+                removeBox(player.Name)
             end))
         end
     end
@@ -312,7 +289,7 @@ return function(enabled, state)
         end))
         table.insert(connections, player.CharacterRemoving:Connect(function()
             clearDiedConnection(player.Name)
-            removeVisuals(player.Name)
+            removeBox(player.Name)
         end))
         applyVisuals(player)
     end))
@@ -321,7 +298,7 @@ return function(enabled, state)
         playerData[player.Name] = nil
         playerData[tostring(player.UserId)] = nil
         clearDiedConnection(player.Name)
-        removeVisuals(player.Name)
+        removeBox(player.Name)
     end))
 
     state.sheriffEspCleanup = function()
@@ -333,10 +310,7 @@ return function(enabled, state)
             clearDiedConnection(key)
         end
         for key in pairs(espBoxes) do
-            removeVisuals(key)
-        end
-        for key in pairs(highlights) do
-            removeVisuals(key)
+            removeBox(key)
         end
         table.clear(playerData)
         gui:Destroy()
