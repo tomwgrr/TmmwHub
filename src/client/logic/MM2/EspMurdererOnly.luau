@@ -1,5 +1,5 @@
 -- Logique : MM2/Esp Murderer Only (toggle)
-return function(diseable, state)
+return function(enable, state)
  local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local Players = game:GetService("Players")
     local RunService = game:GetService("RunService")
