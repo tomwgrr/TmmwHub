@@ -1,6 +1,6 @@
 {
   "name": "Mirage",
-  "version": "3.2",
+  "version": "3.3",
   "theme": "theme.json",
   "tabs": [
     "tabs/home.json",

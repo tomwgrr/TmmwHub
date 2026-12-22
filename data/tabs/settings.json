@@ -6,8 +6,21 @@
       "title": "Apparence",
       "rows": [
         {
+          "type": "choice",
+          "label": "Thème",
+          "options": [
+            "Sombre",
+            "Minuit",
+            "Obsidienne",
+            "Clair"
+          ],
+          "effect": "theme",
+          "desc": "Change la palette complète de couleurs du menu."
+        },
+        {
           "type": "swatches",
-          "label": "Couleur"
+          "label": "Couleur",
+          "desc": "Choisit la couleur d'accent utilisée pour les boutons et repères."
         },
         {
           "type": "slider",
@@ -16,17 +29,37 @@
           "max": 120,
           "value": 100,
           "suffix": " %",
-          "effect": "scale"
+          "effect": "scale",
+          "desc": "Ajuste l'échelle globale de la fenêtre (ou redimensionne par le coin bas-droit)."
+        },
+        {
+          "type": "slider",
+          "label": "Opacité",
+          "min": 50,
+          "max": 100,
+          "value": 100,
+          "suffix": " %",
+          "effect": "opacity",
+          "desc": "Rend le fond de la fenêtre plus ou moins transparent."
+        },
+        {
+          "type": "toggle",
+          "label": "Flou arrière-plan",
+          "quiet": true,
+          "effect": "blur",
+          "desc": "Ajoute un léger flou derrière le menu lorsqu'il est ouvert."
         },
         {
           "type": "toggle",
           "label": "Liste des modules actifs",
-          "ui": "ActiveList"
+          "ui": "ActiveList",
+          "desc": "Affiche en haut à droite la liste des options activées."
         },
         {
           "type": "toggle",
           "label": "Notifications",
-          "ui": "Toasts"
+          "ui": "Toasts",
+          "desc": "Affiche une notification en bas à droite lors d'un changement."
         }
       ]
     },
@@ -75,6 +108,14 @@
       "rows": [
         {
           "type": "configEdit"
+        }
+      ]
+    },
+    {
+      "title": "Import / Export JSON",
+      "rows": [
+        {
+          "type": "configTransfer"
         }
       ]
     }

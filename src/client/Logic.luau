@@ -1,35 +1,46 @@
--- Routeur central : relie chaque contrôle de l'interface (par son `id`) à sa fonction logique.
+-- Routeur central : relie chaque contrôle de l'interface (par son `id`) à son fichier logique (1 fonction = 1 fichier).
 local env = ...
 
-local LOGIC_MODULES = {
-	"MM2",
-	"Universal",
-	"Scripts",
-	"Premium",
-	"Settings",
-	"Chat",
-	"Audios",
-	"Control",
-	"Sniper",
-	"TradeBot",
-}
+local index = if env and env.logicIndex then env.logicIndex else require(script.Parent:WaitForChild("logic"):WaitForChild("index"))
+local logicFolder = if not env then script.Parent:WaitForChild("logic") else nil
+local MISSING = newproxy(false)
 
 local Logic = {
 	state = {},
 	handlers = {},
-	modules = {},
+	index = index,
 }
 
-for _, name in LOGIC_MODULES do
-	local mod = if env and env.logic then env.logic[name] else require(script.Parent:WaitForChild("logic"):WaitForChild(name))
-	Logic.modules[name] = mod
-	if type(mod) == "table" then
-		for id, fn in mod do
-			if type(fn) == "function" then
-				Logic.handlers[id] = fn
-			end
-		end
+local function getHandler(id: string)
+	local cached = Logic.handlers[id]
+	if cached ~= nil then
+		return if cached == MISSING then nil else cached
 	end
+
+	local relPath = index[id]
+	if not relPath then
+		Logic.handlers[id] = MISSING
+		return nil
+	end
+
+	local ok, fn = pcall(function()
+		if env and env.loadLogic then
+			return env.loadLogic(relPath)
+		end
+		local folderName, fileName = relPath:match("^([^/]+)/(.+)$")
+		return require(logicFolder:WaitForChild(folderName):WaitForChild(fileName))
+	end)
+
+	if ok and type(fn) == "function" then
+		Logic.handlers[id] = fn
+		return fn
+	end
+
+	if not ok then
+		warn("[Mirage] Impossible de charger la logique (" .. relPath .. ") : " .. tostring(fn))
+	end
+	Logic.handlers[id] = MISSING
+	return nil
 end
 
 function Logic.get(id: string)
@@ -44,7 +55,7 @@ function Logic.set(id: string?, value: any, silent: boolean?)
 	if silent then
 		return
 	end
-	local handler = Logic.handlers[id]
+	local handler = getHandler(id)
 	if handler then
 		local ok, err = pcall(handler, value, Logic.state)
 		if not ok then
@@ -57,7 +68,7 @@ function Logic.trigger(id: string?)
 	if not id then
 		return
 	end
-	local handler = Logic.handlers[id]
+	local handler = getHandler(id)
 	if handler then
 		local ok, err = pcall(handler, Logic.state)
 		if not ok then

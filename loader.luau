@@ -134,12 +134,8 @@ local function getGuiParent()
 	return player:WaitForChild("PlayerGui")
 end
 
-local logicNames = { "MM2", "Universal", "Scripts", "Premium", "Settings", "Chat", "Audios", "Control", "Sniper", "TradeBot" }
 local moduleNames = { "Anim", "Theme", "Window", "Notify", "Preview", "Logic", "Rows" }
-local scriptPaths = { "src/build.luau", "src/client/init.client.luau" }
-for _, name in logicNames do
-	table.insert(scriptPaths, "src/client/logic/" .. name .. ".luau")
-end
+local scriptPaths = { "src/build.luau", "src/client/init.client.luau", "src/client/logic/index.luau" }
 for _, name in moduleNames do
 	table.insert(scriptPaths, "src/client/" .. name .. ".luau")
 end
@@ -147,6 +143,7 @@ end
 local sources = fetchAll(scriptPaths)
 local build = assert(loadstring(sources[1], "build.luau"))
 local initClient = assert(loadstring(sources[2], "init.client.luau"))
+local logicIndexChunk = assert(loadstring(sources[3], "logic/index.luau"))
 
 if not Players.LocalPlayer then
 	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
@@ -160,25 +157,23 @@ end
 
 local gui = build({ standalone = true, parent = guiParent })
 
-local env = {
+local env
+env = {
 	gui = gui,
 	keybind = {
 		keyCode = Enum.KeyCode.RightShift,
 		enabled = true,
 	},
 	loadData = loadData,
-	logic = {},
+	logicIndex = logicIndexChunk(),
+	loadLogic = function(relPath)
+		local src = httpGet(BASE .. "src/client/logic/" .. relPath .. ".luau")
+		return assert(loadstring(src, "logic/" .. relPath .. ".luau"))(env)
+	end,
 }
 
-local offset = 2
-for i, name in logicNames do
-	local chunk = assert(loadstring(sources[offset + i], "logic/" .. name .. ".luau"))
-	env.logic[name] = chunk(env)
-end
-
-offset += #logicNames
 for i, name in moduleNames do
-	local chunk = assert(loadstring(sources[offset + i], name .. ".luau"))
+	local chunk = assert(loadstring(sources[i + 3], name .. ".luau"))
 	env[name] = chunk(env)
 end
 

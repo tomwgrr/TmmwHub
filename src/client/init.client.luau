@@ -31,7 +31,25 @@ local function paintTab(tab, over)
 	Anim.tween(tab.button.Icon, 0.25, { Position = UDim2.fromOffset(8 + shift, 0) })
 	Anim.tween(tab.button.Label, 0.25, { Position = UDim2.fromOffset(38 + shift, 0) })
 	if not tab.highlight then
-		Anim.tween(tab.button.Back, 0.25, { BackgroundColor3 = if selected or over then Theme.row else Color3.fromHex("#202020") })
+		tab.button.Icon.TextColor3 = Theme.text
+		tab.button.Label.TextColor3 = Theme.text
+		Anim.tween(tab.button.Back, 0.25, { BackgroundColor3 = if selected or over then Theme.row else Theme.tabIdle })
+	end
+end
+
+local function refreshTabBadges()
+	if body.Search.Text ~= "" then
+		return
+	end
+	for _, tab in tabs do
+		local activeCount = 0
+		for _, id in tab.toggleIds do
+			if Rows.getValue(id) == true then
+				activeCount += 1
+			end
+		end
+		tab.button.Count.Text = if activeCount > 0 then tostring(activeCount) else ""
+		tab.button.Count.TextColor3 = Theme.accent
 	end
 end
 
@@ -102,10 +120,18 @@ local function search(query)
 			count += cardCount
 		end
 		tab.count = count
-		tab.button.Count.Text = if query == "" then "" else tostring(count)
+		if query == "" then
+			tab.button.Count.TextColor3 = Theme.accent
+		else
+			tab.button.Count.TextColor3 = Theme.muted
+			tab.button.Count.Text = tostring(count)
+		end
 		if count > 0 and not firstMatch then
 			firstMatch = index
 		end
+	end
+	if query == "" then
+		refreshTabBadges()
 	end
 	pages.Empty.Visible = firstMatch == nil
 	if firstMatch and tabs[current].count == 0 then
@@ -120,6 +146,49 @@ local function build(data)
 		sidebar.Indicator.BackgroundColor3 = Theme.accent
 		header.Divider.BackgroundColor3 = Theme.accent
 		gui.OpenButton.Mark.BackgroundColor3 = Theme.accent
+		refreshTabBadges()
+	end)
+	Theme.onTheme(function()
+		gui.Window.Shell.BackgroundColor3 = Theme.panel
+		if gui.Window.Shell:FindFirstChild("Line") then
+			gui.Window.Shell.Line.Color = Theme.border
+		end
+		sidebar.BackgroundColor3 = Theme.side
+		header.BackgroundColor3 = Theme.bg
+		header.Title.TextColor3 = Theme.text
+		header.Minimize.BackgroundColor3 = Theme.row
+		header.Minimize.TextColor3 = Theme.text
+		header.Close.BackgroundColor3 = Theme.row
+		body.Search.BackgroundColor3 = Theme.bg
+		body.Search.TextColor3 = Theme.text
+		body.Search.PlaceholderColor3 = Theme.muted
+		body.Search.Icon.TextColor3 = Theme.muted
+		if body.Search:FindFirstChild("Clear") then
+			body.Search.Clear.TextColor3 = Theme.muted
+		end
+		body.Search.Line.Color = if body.Search:IsFocused() then Theme.muted else Theme.bg
+		veil.BackgroundColor3 = Theme.panel
+		pages.Empty.TextColor3 = Theme.muted
+		gui.OpenButton.BackgroundColor3 = Theme.bg
+		gui.OpenButton.TextColor3 = Theme.text
+		gui.OpenButton.Line.Color = Theme.off
+		for _, stat in gui.Stats:GetChildren() do
+			if stat:IsA("TextLabel") then
+				stat.BackgroundColor3 = Theme.bg
+				stat.TextColor3 = Theme.text
+			end
+		end
+		for _, tab in tabs do
+			paintTab(tab)
+			tab.page.ScrollBarImageColor3 = Theme.off
+			for _, card in tab.cards do
+				if card.frame.Header.Visible then
+					card.frame.Header.Title.TextColor3 = Theme.text
+					card.frame.Header.Collapse.Horizontal.BackgroundColor3 = Theme.text
+					card.frame.Header.Collapse.Vertical.BackgroundColor3 = Theme.text
+				end
+			end
+		end
 	end)
 
 	for i, info in data.tabs do
@@ -133,7 +202,7 @@ local function build(data)
 		end
 		local page = clone("Page", pages)
 		page.Visible = false
-		local tab = { name = info.name, button = button, page = page, highlight = info.highlight, cards = {} }
+		local tab = { name = info.name, button = button, page = page, highlight = info.highlight, cards = {}, toggleIds = {} }
 		tabs[i] = tab
 
 		for order, cardInfo in info.cards do
@@ -154,8 +223,12 @@ local function build(data)
 				local builder = Rows[rowInfo.type]
 				if builder then
 					rowInfo.id = rowInfo.id or (info.name .. "/" .. tostring(rowInfo.label or rowInfo.type))
+					rowInfo._tab = info.name
 					local row = builder(rowInfo, frame.Holder.Rows, data)
 					row.LayoutOrder = position
+					if rowInfo.type == "toggle" and not rowInfo.ui and not rowInfo.quiet then
+						table.insert(tab.toggleIds, rowInfo.id)
+					end
 					table.insert(card.rows, { row = row, text = normalize((rowInfo.label or rowInfo.text or "") .. " " .. (cardInfo.title or "")) })
 				else
 					warn("[Mirage] Type de ligne inconnu : " .. tostring(rowInfo.type))
@@ -173,17 +246,52 @@ local function build(data)
 	end
 
 	sidebar.Indicator.Visible = true
+	Rows.onToggleChanged = refreshTabBadges
+	Rows.onJumpToTab = function(tabName)
+		for idx, t in tabs do
+			if t.name == tabName then
+				selectTab(idx)
+				break
+			end
+		end
+	end
 	selectTab(1)
+	refreshTabBadges()
 	task.spawn(Rows.ready)
 	local box = body.Search
+	local clearBtn = box:FindFirstChild("Clear")
 	box:GetPropertyChangedSignal("Text"):Connect(function()
+		if clearBtn then
+			clearBtn.Visible = box.Text ~= ""
+		end
 		search(box.Text)
 	end)
+	if clearBtn then
+		clearBtn.Activated:Connect(function()
+			Rows.click()
+			box.Text = ""
+		end)
+	end
 	box.Focused:Connect(function()
 		Anim.tween(box.Line, 0.2, { Color = Theme.muted })
 	end)
 	box.FocusLost:Connect(function()
 		Anim.tween(box.Line, 0.2, { Color = Theme.bg })
+	end)
+
+	-- Raccourci Ctrl + K pour focus la recherche instantanément
+	local searchShortcut = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed or not Window.isOpen() then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.K then
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
+				box:CaptureFocus()
+			end
+		end
+	end)
+	gui.Destroying:Connect(function()
+		searchShortcut:Disconnect()
 	end)
 end
 

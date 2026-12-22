@@ -54,13 +54,21 @@
         },
         {
           "type": "changelog",
-          "title": "Nouveautés - v3.2",
+          "title": "Nouveautés - v3.3",
           "lines": [
-            "[*] Nouvelles options et onglet Trade Bot",
-            "[*] Compteurs : images par seconde, ping, heure",
-            "[*] Sons et taille du menu",
+            "[*] Thèmes complets (Sombre, Minuit, Obsidienne, Clair), opacité et flou",
+            "[*] Favoris épinglables, badges d'onglets et infobulles au survol",
+            "[*] Recherche rapide (Ctrl + K), redimensionnement libre et Import/Export JSON",
             "[!] Settings, Audios et Control fonctionnent. Les autres onglets sont décoratifs."
           ]
+        }
+      ]
+    },
+    {
+      "title": "Favoris",
+      "rows": [
+        {
+          "type": "favorites"
         }
       ]
     }

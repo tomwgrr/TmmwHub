@@ -132,10 +132,24 @@ local progress = new("Frame", header, { Name = "Progress", AnchorPoint = V(0, 1)
 new("Frame", progress, { Name = "Fill", Position = S(-0.3, 0), Size = S(0.3, 1), BackgroundColor3 = TEXT })
 
 -- Recherche
-local search = text("TextBox", body, "Search", "", 16, MED, TEXT, { Position = O(SIDE + 12, HEAD + 10), Size = U(1, -SIDE - 24, 0, 34), PlaceholderText = "Rechercher", PlaceholderColor3 = MUTED, BackgroundColor3 = BG, BackgroundTransparency = 0, ClearTextOnFocus = false, ClipsDescendants = true })
+local search = text("TextBox", body, "Search", "", 16, MED, TEXT, { Position = O(SIDE + 12, HEAD + 10), Size = U(1, -SIDE - 24, 0, 34), PlaceholderText = "Rechercher (Ctrl + K)", PlaceholderColor3 = MUTED, BackgroundColor3 = BG, BackgroundTransparency = 0, ClearTextOnFocus = false, ClipsDescendants = true })
 stroke(search, BG)
-new("UIPadding", search, { PaddingLeft = UDim.new(0, 42), PaddingRight = UDim.new(0, 10) })
+new("UIPadding", search, { PaddingLeft = UDim.new(0, 42), PaddingRight = UDim.new(0, 34) })
 icon(search, "magnifying-glass", 20, { Position = O(-32, 0), Size = U(0, 22, 1, 0), TextColor3 = MUTED })
+text("TextButton", search, "Clear", "×", 20, MED, MUTED, { Visible = false, AnchorPoint = V(1, 0.5), Position = U(1, 28, 0.5, 0), Size = O(26, 26), TextXAlignment = Enum.TextXAlignment.Center })
+
+-- Poignée de redimensionnement en bas à droite
+local resize = new("Frame", shell, { Name = "Resize", ZIndex = 4, AnchorPoint = V(1, 1), Position = S(1, 1), Size = O(18, 18), BackgroundTransparency = 1, Active = true })
+new("UIDragDetector", resize, { Name = "Drag", ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset })
+new("Frame", resize, { Name = "Grip1", AnchorPoint = V(1, 1), Position = U(1, -3, 1, -3), Size = O(10, 2), Rotation = -45, BackgroundColor3 = OFF })
+new("Frame", resize, { Name = "Grip2", AnchorPoint = V(1, 1), Position = U(1, -3, 1, -3), Size = O(5, 2), Rotation = -45, BackgroundColor3 = MUTED })
+
+-- Infobulle flottante au survol
+local tooltip = new("Frame", gui, { Name = "Tooltip", Visible = false, ZIndex = 10, AutomaticSize = Enum.AutomaticSize.XY, Size = O(0, 0), BackgroundColor3 = BG })
+stroke(tooltip, OFF)
+pad(tooltip, 10, 6)
+text("TextLabel", tooltip, "Text", "", 13, MED, TEXT, { AutomaticSize = Enum.AutomaticSize.XY, Size = O(0, 0), TextWrapped = true })
+new("UISizeConstraint", tooltip.Text, { MaxSize = Vector2.new(260, 200) })
 
 -- Pages, et voile qui sert au fondu entre deux onglets
 local pages = new("Frame", body, { Name = "Pages", Position = O(SIDE + 12, HEAD + 54), Size = U(1, -SIDE - 16, 1, -HEAD - 54), BackgroundTransparency = 1, ClipsDescendants = true })
@@ -292,13 +306,21 @@ text("TextLabel", changelog, "Lines", "", 17, MED, TEXT, { Position = O(14, 38),
 local toast = template("Frame", "Toast", { Size = O(260, 46), BackgroundTransparency = 1 })
 local inner = new("Frame", toast, { Name = "Inner", Size = O(260, 46), BackgroundColor3 = BG })
 stroke(inner, OFF)
-text("TextLabel", inner, "Label", "", 15, MED, TEXT, { Position = O(14, 0), Size = U(1, -110, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+new("Frame", inner, { Name = "Dot", AnchorPoint = V(0, 0.5), Position = U(0, 12, 0.5, 0), Size = O(6, 6), BackgroundColor3 = ACCENT })
+text("TextLabel", inner, "Label", "", 15, MED, TEXT, { Position = O(26, 0), Size = U(1, -122, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
 text("TextLabel", inner, "State", "", 14, MED, MUTED, { AnchorPoint = V(1, 0), Position = U(1, -14, 0, 0), Size = U(0, 90, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
 new("Frame", inner, { Name = "Time", AnchorPoint = V(0, 1), Position = S(0, 1), Size = U(1, 0, 0, 2), BackgroundColor3 = ACCENT })
 
 local item = template("Frame", "ActiveItem", { Size = U(1, 0, 0, 26), BackgroundTransparency = 1 })
 local itemLabel = text("TextLabel", item, "Label", "Module", 15, MED, TEXT, { AnchorPoint = V(1, 0), Position = S(1, 0), AutomaticSize = Enum.AutomaticSize.X, Size = O(0, 26), BackgroundColor3 = BG, BackgroundTransparency = 0.2 })
 pad(itemLabel, 12, 0)
+new("Frame", itemLabel, { Name = "Bar", AnchorPoint = V(1, 0), Position = U(1, 12, 0, 0), Size = U(0, 2, 1, 0), BackgroundColor3 = ACCENT })
+
+-- Élément de favori sur la page Home
+local favItem = template("Frame", "FavItem", { Size = U(1, 0, 0, H), BackgroundColor3 = ROW })
+text("TextButton", favItem, "Action", "", 15, MED, TEXT, { Position = O(12, 0), Size = U(1, -92, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+text("TextLabel", favItem, "State", "", 13, MED, MUTED, { AnchorPoint = V(1, 0), Position = U(1, -38, 0, 0), Size = U(0, 48, 1, 0), TextXAlignment = Enum.TextXAlignment.Right })
+text("TextButton", favItem, "Unpin", "★", 16, MED, ACCENT, { AnchorPoint = V(1, 0.5), Position = U(1, -8, 0.5, 0), Size = O(24, 24), TextXAlignment = Enum.TextXAlignment.Center })
 
 -- Aperçu : l'avatar est ajouté dans View.World par le module Preview
 local preview = template("Frame", "Preview", { Size = U(1, 0, 0, 290), BackgroundColor3 = BG, ClipsDescendants = true })

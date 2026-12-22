@@ -41,9 +41,13 @@ local modules = {}
 for _, name in { "Anim", "Theme", "Window", "Notify", "Preview", "Logic", "Rows" } do
 	modules[name] = get("src/client/" .. name .. ".luau")
 end
-local logicModules = {}
-for _, name in { "MM2", "Universal", "Scripts", "Premium", "Settings", "Chat", "Audios", "Control", "Sniper", "TradeBot" } do
-	logicModules[name] = get("src/client/logic/" .. name .. ".luau")
+local logicIndexSource = get("src/client/logic/index.luau")
+local logicIndex = assert(loadstring(logicIndexSource, "logic/index.luau"))()
+local logicSources = {}
+for _, relPath in logicIndex do
+	if not logicSources[relPath] then
+		logicSources[relPath] = get("src/client/logic/" .. relPath .. ".luau")
+	end
 end
 local serverSource = get("src/MirageLoader.server.luau")
 local configsSource = get("src/MirageConfigs.server.luau")
@@ -74,11 +78,24 @@ for name, source in modules do
 end
 local logicFolder = Instance.new("Folder")
 logicFolder.Name = "logic"
-for name, source in logicModules do
+local indexModule = Instance.new("ModuleScript")
+indexModule.Name = "index"
+indexModule.Source = logicIndexSource
+indexModule.Parent = logicFolder
+local tabFolders = {}
+for relPath, source in logicSources do
+	local folderName, fileName = relPath:match("^([^/]+)/(.+)$")
+	local folder = tabFolders[folderName]
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = folderName
+		folder.Parent = logicFolder
+		tabFolders[folderName] = folder
+	end
 	local module = Instance.new("ModuleScript")
-	module.Name = name
+	module.Name = fileName
 	module.Source = source
-	module.Parent = logicFolder
+	module.Parent = folder
 end
 logicFolder.Parent = client
 client.Parent = gui

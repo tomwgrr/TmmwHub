@@ -1,5 +1,6 @@
 -- Un constructeur par type de ligne présent dans les JSON.
 local env = ...
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -36,11 +37,155 @@ local effects = {
 	scale = function(value)
 		Window.setScale(value / 100)
 	end,
+	theme = function(value)
+		Theme.setPreset(value)
+	end,
+	opacity = function(value)
+		Window.setOpacity(value / 100)
+	end,
+	blur = function(value)
+		Window.setBlur(value)
+	end,
 }
 local function runEffect(info, value)
 	if info.effect then
 		effects[info.effect](value)
 	end
+end
+
+-- Infobulles au survol (champ optionnel `desc` dans les JSON)
+local tooltip = gui:FindFirstChild("Tooltip")
+local activeTooltipRow
+local function positionTooltip()
+	if not tooltip or not tooltip.Visible then
+		return
+	end
+	local mouse = UserInputService:GetMouseLocation()
+	local screen = gui.AbsoluteSize
+	local size = tooltip.AbsoluteSize
+	local x = math.clamp(mouse.X + 14, 8, math.max(8, screen.X - size.X - 8))
+	local y = math.clamp(mouse.Y + 14, 8, math.max(8, screen.Y - size.Y - 8))
+	tooltip.Position = UDim2.fromOffset(x, y)
+end
+local function attachTooltip(row, desc)
+	if not tooltip or type(desc) ~= "string" or desc == "" then
+		return
+	end
+	row.MouseEnter:Connect(function()
+		activeTooltipRow = row
+		tooltip.BackgroundColor3 = Theme.bg
+		if tooltip:FindFirstChild("Line") then
+			tooltip.Line.Color = Theme.off
+		end
+		tooltip.Text.TextColor3 = Theme.text
+		tooltip.Text.Text = desc
+		tooltip.Visible = true
+		positionTooltip()
+	end)
+	row.MouseMoved:Connect(function()
+		if activeTooltipRow == row then
+			positionTooltip()
+		end
+	end)
+	row.MouseLeave:Connect(function()
+		if activeTooltipRow == row then
+			activeTooltipRow = nil
+			tooltip.Visible = false
+		end
+	end)
+end
+
+-- Favoris épinglables sur la page Home
+local favoriteIds = {}
+local favoriteMeta = {}
+local favoriteButtons = {}
+local refreshFavorites = function() end
+
+local function paintFavButton(btn, pinned)
+	btn.Text = if pinned then "★" else "☆"
+	btn.TextColor3 = if pinned then Theme.accent else Theme.muted
+	btn.TextTransparency = if pinned then 0 else 0.45
+end
+
+local function toggleFavorite(id)
+	local idx = table.find(favoriteIds, id)
+	if idx then
+		table.remove(favoriteIds, idx)
+	else
+		table.insert(favoriteIds, id)
+	end
+	local btn = favoriteButtons[id]
+	if btn then
+		paintFavButton(btn, idx == nil)
+	end
+	refreshFavorites()
+end
+
+local function attachFavorite(row, info)
+	if not info.id or not info.label or info.noFav then
+		return
+	end
+	local label = row:FindFirstChild("Label")
+	if not label then
+		return
+	end
+	favoriteMeta[info.id] = { label = info.label, tab = info._tab, type = info.type }
+	label.Position = UDim2.fromOffset(label.Position.X.Offset + 22, label.Position.Y.Offset)
+	label.Size = UDim2.new(label.Size.X.Scale, label.Size.X.Offset - 22, label.Size.Y.Scale, label.Size.Y.Offset)
+
+	local star = Instance.new("TextButton")
+	star.Name = "Fav"
+	star.Text = "☆"
+	star.TextSize = 15
+	star.FontFace = Font.fromName("Montserrat", Enum.FontWeight.Medium)
+	star.BackgroundTransparency = 1
+	star.AutoButtonColor = false
+	star.AnchorPoint = Vector2.new(0, 0.5)
+	star.Position = UDim2.new(0, 8, 0, 19)
+	star.Size = UDim2.fromOffset(22, 22)
+	star.ZIndex = 3
+	star.Parent = row
+
+	favoriteButtons[info.id] = star
+	paintFavButton(star, table.find(favoriteIds, info.id) ~= nil)
+	star.Activated:Connect(function()
+		Rows.click()
+		toggleFavorite(info.id)
+	end)
+	Theme.onAccent(function()
+		paintFavButton(star, table.find(favoriteIds, info.id) ~= nil)
+	end)
+	Theme.onTheme(function()
+		paintFavButton(star, table.find(favoriteIds, info.id) ~= nil)
+	end)
+end
+
+items["_favorites"] = {
+	get = function()
+		return table.clone(favoriteIds)
+	end,
+	set = function(list)
+		table.clear(favoriteIds)
+		if type(list) == "table" then
+			for _, id in list do
+				if type(id) == "string" and not table.find(favoriteIds, id) then
+					table.insert(favoriteIds, id)
+				end
+			end
+		end
+		for id, btn in favoriteButtons do
+			paintFavButton(btn, table.find(favoriteIds, id) ~= nil)
+		end
+		refreshFavorites()
+	end,
+}
+
+function Rows.getValue(id)
+	local item = items[id]
+	if item and item.get then
+		return item.get()
+	end
+	return nil
 end
 
 function Rows.click()
@@ -86,6 +231,10 @@ function Rows.toggle(info, parent)
 		end
 		runEffect(info, on)
 		Logic.set(info.id, on, instant == true)
+		if Rows.onToggleChanged then
+			Rows.onToggleChanged()
+		end
+		refreshFavorites()
 	end
 
 	local function setHeld(value)
@@ -112,6 +261,14 @@ function Rows.toggle(info, parent)
 	end
 	row.Activated:Connect(press)
 	Theme.onAccent(paint)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		row.Track.BackgroundColor3 = Theme.bg
+		paint(true)
+	end)
+	attachTooltip(row, info.desc)
+	attachFavorite(row, info)
 	apply(true)
 	items[info.id] = {
 		trigger = press,
@@ -197,6 +354,20 @@ function Rows.slider(info, parent)
 	Theme.onAccent(function()
 		paintRisk(0)
 	end)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		bar.BackgroundColor3 = Theme.bg
+		bar.Knob.BackgroundColor3 = Theme.text
+		box.BackgroundColor3 = Theme.bg
+		box.TextColor3 = Theme.text
+		if box:FindFirstChild("Line") then
+			box.Line.Color = Theme.bg
+		end
+		paintRisk(0)
+	end)
+	attachTooltip(row, info.desc)
+	attachFavorite(row, info)
 	set(value, 0)
 	runEffect(info, value)
 	Logic.set(info.id, value, true)
@@ -273,6 +444,20 @@ function Rows.choice(info, parent)
 		setOpen(not isOpen)
 	end)
 	Theme.onAccent(paint)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		pick.BackgroundColor3 = Theme.bg
+		pick.TextColor3 = Theme.text
+		pick.Line.Color = if isOpen then Theme.muted else Theme.bg
+		row.Options.BackgroundColor3 = Theme.bg
+		for _, button in buttons do
+			button.BackgroundColor3 = Theme.line
+		end
+		paint()
+	end)
+	attachTooltip(row, info.desc)
+	attachFavorite(row, info)
 	Logic.set(info.id, info.options[selected], true)
 	items[info.id] = {
 		get = function()
@@ -349,6 +534,14 @@ function Rows.key(info, parent)
 		Logic.set(info.id, if bind.key then bind.key.Name else "None", silent == true)
 	end
 	bind.set(info.key or "None", true)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		cap.BackgroundColor3 = Theme.bg
+		cap.Line.Color = Theme.bg
+		cap.TextColor3 = if bind.key then Theme.text else Theme.muted
+	end)
+	attachTooltip(row, info.desc)
 	items[info.id] = {
 		get = function()
 			return if bind.key then bind.key.Name else "None"
@@ -479,6 +672,11 @@ local function makeButton(row, label, x, width, callback)
 	button.Text = label
 	button.Position = UDim2.new(x, 1 + x * 6, 0, 1)
 	button.Size = UDim2.new(width, if width < 1 then -5 else -2, 0, 36)
+	Theme.onTheme(function()
+		button.BackgroundColor3 = Theme.row
+		button.TextColor3 = Theme.text
+		button.Line.Color = Theme.row
+	end)
 	Anim.hover(button, function(over)
 		Anim.tween(button.Line, 0.2, { Color = if over then Theme.muted else Theme.row })
 	end)
@@ -500,7 +698,124 @@ function Rows.button(info, parent)
 			Notify.toast(info.label, true, "Sans effet")
 		end
 	end)
+	attachTooltip(row, info.desc)
 	items[info.id] = { trigger = press }
+	return row
+end
+
+function Rows.favorites(_, parent)
+	local row = clone("Stack", parent)
+	local empty = clone("Note", row)
+	empty.Text = "Clique sur ☆ à côté d'une option pour l'épingler ici."
+	local listFrame = clone("Stack", row)
+	listFrame.LayoutOrder = 2
+
+	refreshFavorites = function()
+		for _, child in listFrame:GetChildren() do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
+		end
+		local count = 0
+		for i, id in favoriteIds do
+			local meta = favoriteMeta[id]
+			local item = items[id]
+			if meta and item then
+				count += 1
+				local entry = clone("FavItem", listFrame)
+				entry.LayoutOrder = i
+				entry.BackgroundColor3 = Theme.row
+				entry.Action.TextColor3 = Theme.text
+				entry.Action.Text = meta.label .. (if meta.tab then "  ·  " .. meta.tab else "")
+				entry.Unpin.TextColor3 = Theme.accent
+				if item.get then
+					local val = item.get()
+					if type(val) == "boolean" then
+						entry.State.Text = if val then "ON" else "OFF"
+						entry.State.TextColor3 = if val then Theme.yes else Theme.no
+					else
+						entry.State.Text = tostring(val)
+						entry.State.TextColor3 = Theme.muted
+					end
+				else
+					entry.State.Text = ""
+				end
+				entry.Action.Activated:Connect(function()
+					if item.trigger then
+						item.trigger()
+					elseif meta.tab and Rows.onJumpToTab then
+						Rows.click()
+						Rows.onJumpToTab(meta.tab)
+					end
+				end)
+				entry.Unpin.Activated:Connect(function()
+					Rows.click()
+					toggleFavorite(id)
+				end)
+			end
+		end
+		empty.Visible = count == 0
+	end
+
+	Theme.onTheme(function()
+		empty.TextColor3 = Theme.muted
+		refreshFavorites()
+	end)
+	Theme.onAccent(refreshFavorites)
+	refreshFavorites()
+	return row
+end
+
+function Rows.configTransfer(_, parent)
+	local row = clone("Stack", parent)
+	local input = clone("InputRow", row)
+	input.LayoutOrder = 1
+	input.Box.PlaceholderText = "Colle une config JSON ici..."
+	local btnRow = clone("ButtonRow", row)
+	btnRow.LayoutOrder = 2
+	local status = clone("Note", row)
+	status.LayoutOrder = 3
+	status.Text = "Exporte tes réglages en JSON ou importe une config partagée."
+
+	Theme.onTheme(function()
+		input.Box.BackgroundColor3 = Theme.bg
+		input.Box.TextColor3 = Theme.text
+		input.Box.PlaceholderColor3 = Theme.muted
+		input.Box.Line.Color = Theme.off
+		status.TextColor3 = Theme.muted
+	end)
+
+	makeButton(btnRow, "Exporter JSON", 0, 0.5, function()
+		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, capture())
+		if not ok then
+			status.Text = "Erreur d'export JSON."
+			return
+		end
+		input.Box.Text = encoded
+		local copied = false
+		if type(setclipboard) == "function" then
+			copied = pcall(setclipboard, encoded)
+		end
+		status.Text = if copied then "Config JSON copiée dans le presse-papier !" else "Config JSON prête dans le champ ci-dessus."
+	end)
+
+	makeButton(btnRow, "Importer JSON", 0.5, 0.5, function()
+		local raw = input.Box.Text:match("^%s*(.-)%s*$")
+		if raw == "" then
+			status.Text = "Colle d'abord une config JSON dans le champ."
+			return
+		end
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+		if not ok or type(decoded) ~= "table" then
+			status.Text = "JSON invalide : vérifie le texte collé."
+			return
+		end
+		applyValues(decoded)
+		activeName = nil
+		refresh()
+		status.Text = "Config importée avec succès !"
+	end)
+
 	return row
 end
 
@@ -873,6 +1188,11 @@ function Rows.swatches(info, parent, data)
 		end)
 	end
 	Logic.set(info.id, Theme.accent, true)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+	end)
+	attachTooltip(row, info.desc)
 	items[info.id] = {
 		get = function()
 			return Theme.accent:ToHex()
@@ -905,6 +1225,16 @@ function Rows.textbox(info, parent)
 		Logic.set(info.id, value, false)
 	end)
 	Logic.set(info.id, value, true)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		box.BackgroundColor3 = Theme.bg
+		box.TextColor3 = Theme.text
+		box.PlaceholderColor3 = Theme.muted
+		box.Line.Color = Theme.bg
+	end)
+	attachTooltip(row, info.desc)
+	attachFavorite(row, info)
 	items[info.id] = {
 		get = function()
 			return value
@@ -983,6 +1313,15 @@ function Rows.roles(info, parent)
 	end
 	updatePreview()
 	Logic.set(info.id, getNames(), true)
+	Theme.onTheme(function()
+		row.BackgroundColor3 = Theme.row
+		row.Label.TextColor3 = Theme.text
+		row.Bar.BackgroundColor3 = Theme.bg
+		for _, paint in painters do
+			paint(0)
+		end
+	end)
+	attachTooltip(row, info.desc)
 	items[info.id] = {
 		get = getNames,
 		set = function(names)
