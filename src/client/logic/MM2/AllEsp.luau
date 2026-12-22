@@ -26,6 +26,7 @@ return function(enabled, state)
     local ROLE_COLORS = {
         Murderer = Color3.fromRGB(215, 95, 100),
         Sheriff = Color3.fromRGB(70, 145, 255),
+        Hero = Color3.fromRGB(70, 145, 255),
         Innocent = Color3.fromRGB(85, 215, 120),
     }
     local MAX_DISTANCE = 250
@@ -63,7 +64,7 @@ return function(enabled, state)
             return nil
         end
         local role = entry.Role
-        if role == "Murderer" or role == "Sheriff" then
+        if role == "Murderer" or role == "Sheriff" or role == "Hero" then
             return role
         end
         return "Innocent"
@@ -133,7 +134,7 @@ return function(enabled, state)
     end
 
     local function applyVisuals(player)
-        if player == LocalPlayer then
+        if player == LocalPlayer or state.espRoundActive == false then
             removeBox(player.Name)
             return
         end
@@ -236,6 +237,13 @@ return function(enabled, state)
 
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
+                if state.espRoundActive == false then
+                    if espBoxes[player.Name] then
+                        removeBox(player.Name)
+                    end
+                    continue
+                end
+
                 local role = getPlayerRole(player)
                 local character = player.Character
                 if not role or not character or not isAlive(character) or not isInRange(character, camera) then
