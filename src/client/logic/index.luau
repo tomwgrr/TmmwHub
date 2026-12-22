@@ -1,7 +1,6 @@
 -- Associe chaque id de controle a son fichier logique (1 fonction = 1 fichier).
 return {
 	-- MM2
-	["MM2/Roles"] = "MM2/Roles",
 	["MM2/All Esp"] = "MM2/AllEsp",
 	["MM2/Esp Murderer Only"] = "MM2/EspMurdererOnly",
 	["MM2/Esp Sheriff Only"] = "MM2/EspSheriffOnly",

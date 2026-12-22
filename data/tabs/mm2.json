@@ -10,27 +10,6 @@
           "text": "Esp"
         },
         {
-          "type": "roles",
-          "label": "Roles",
-          "options": [
-            {
-              "name": "Innocent",
-              "color": "#4CC26B",
-              "on": true
-            },
-            {
-              "name": "Sheriff",
-              "color": "#4A90F0",
-              "on": true
-            },
-            {
-              "name": "Murderer",
-              "color": "#E5484D",
-              "on": true
-            }
-          ]
-        },
-        {
           "type": "toggle",
           "label": "All Esp",
           "on": true,
