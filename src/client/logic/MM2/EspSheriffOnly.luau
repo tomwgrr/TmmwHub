@@ -50,13 +50,13 @@ return function(enabled, state)
         end
     end
 
-    local function isSheriff(player)
+    local function isSheriffOrHero(player)
         local entry = playerData[player.Name] or playerData[tostring(player.UserId)]
         if type(entry) == "table" then
             if entry.Dead == true then
                 return false
             end
-            return entry.Role == "Sheriff"
+            return entry.Role == "Sheriff" or entry.Role == "Hero"
         end
         return false
     end
@@ -117,14 +117,14 @@ return function(enabled, state)
     end
 
     local function applyVisuals(player)
-        if player == LocalPlayer then
+        if player == LocalPlayer or state.espRoundActive == false then
             removeBox(player.Name)
             return
         end
 
         local character = player.Character
         local camera = workspace.CurrentCamera
-        if not character or not isSheriff(player) or not isAlive(character) or not isInRange(character, camera) then
+        if not character or not isSheriffOrHero(player) or not isAlive(character) or not isInRange(character, camera) then
             removeBox(player.Name)
             return
         end
@@ -219,8 +219,15 @@ return function(enabled, state)
 
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
+                if state.espRoundActive == false then
+                    if espBoxes[player.Name] then
+                        removeBox(player.Name)
+                    end
+                    continue
+                end
+
                 local character = player.Character
-                if not character or not isSheriff(player) or not isAlive(character) or not isInRange(character, camera) then
+                if not character or not isSheriffOrHero(player) or not isAlive(character) or not isInRange(character, camera) then
                     if espBoxes[player.Name] then
                         removeBox(player.Name)
                     end
