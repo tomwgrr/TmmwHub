@@ -4,9 +4,9 @@ return function(enabled, state)
     local RunService = game:GetService("RunService")
     local LocalPlayer = Players.LocalPlayer
 
-    if state.skeletonEspCleanup then
-        state.skeletonEspCleanup()
-        state.skeletonEspCleanup = nil
+    if state.allChamsCleanup then
+        state.allChamsCleanup()
+        state.allChamsCleanup = nil
     end
 
     if not enabled then
@@ -20,57 +20,22 @@ return function(enabled, state)
 
     local connections = {}
     local diedConnections = {}
-    local skeletons = {}
+    local highlights = {}
     local playerData = {}
 
     local ROLE_COLORS = {
         Murderer = Color3.fromRGB(215, 95, 100),
         Sheriff = Color3.fromRGB(70, 145, 255),
+        Hero = Color3.fromRGB(70, 145, 255),
         Innocent = Color3.fromRGB(85, 215, 120),
     }
     local MAX_DISTANCE = 250
-    local LINE_THICKNESS = 1.5
 
-    local BONE_PAIRS_R15 = {
-        { "Head", "UpperTorso" },
-        { "UpperTorso", "LowerTorso" },
-        { "UpperTorso", "LeftUpperArm" },
-        { "LeftUpperArm", "LeftLowerArm" },
-        { "LeftLowerArm", "LeftHand" },
-        { "UpperTorso", "RightUpperArm" },
-        { "RightUpperArm", "RightLowerArm" },
-        { "RightLowerArm", "RightHand" },
-        { "LowerTorso", "LeftUpperLeg" },
-        { "LeftUpperLeg", "LeftLowerLeg" },
-        { "LeftLowerLeg", "LeftFoot" },
-        { "LowerTorso", "RightUpperLeg" },
-        { "RightUpperLeg", "RightLowerLeg" },
-        { "RightLowerLeg", "RightFoot" },
-    }
-
-    local BONE_PAIRS_R6 = {
-        { "Head", "Torso" },
-        { "Torso", "Left Arm" },
-        { "Torso", "Right Arm" },
-        { "Torso", "Left Leg" },
-        { "Torso", "Right Leg" },
-    }
-
-    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-    local gui = Instance.new("ScreenGui")
-    gui.Name = "AdminSkeletonEspGui"
-    gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true
-    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    gui.Parent = playerGui
-
-    local function removeSkeleton(key)
-        local skel = skeletons[key]
-        if skel then
-            for _, line in ipairs(skel.lines) do
-                line:Destroy()
-            end
-            skeletons[key] = nil
+    local function removeHighlight(key)
+        local hl = highlights[key]
+        if hl then
+            hl:Destroy()
+            highlights[key] = nil
         end
     end
 
@@ -91,7 +56,7 @@ return function(enabled, state)
             return nil
         end
         local role = entry.Role
-        if role == "Murderer" or role == "Sheriff" then
+        if role == "Murderer" or role == "Sheriff" or role == "Hero" then
             return role
         end
         return "Innocent"
@@ -116,63 +81,19 @@ return function(enabled, state)
         return (root.Position - origin).Magnitude <= MAX_DISTANCE
     end
 
-    local function getPairsForRig(character)
-        if character:FindFirstChild("UpperTorso") then
-            return BONE_PAIRS_R15
-        end
-        return BONE_PAIRS_R6
-    end
-
-    local function ensureSkeleton(player, character, role)
-        local color = ROLE_COLORS[role] or ROLE_COLORS.Innocent
-        local pairsList = getPairsForRig(character)
-        local existing = skeletons[player.Name]
-
-        if existing and #existing.lines == #pairsList then
-            if existing.role ~= role then
-                existing.role = role
-                for _, line in ipairs(existing.lines) do
-                    line.BackgroundColor3 = color
-                end
-            end
-            return existing
-        end
-
-        removeSkeleton(player.Name)
-
-        local lines = {}
-        for i = 1, #pairsList do
-            local line = Instance.new("Frame")
-            line.Name = "Bone_" .. player.Name .. "_" .. i
-            line.AnchorPoint = Vector2.new(0.5, 0.5)
-            line.BackgroundColor3 = color
-            line.BorderSizePixel = 0
-            line.Visible = false
-            line.Parent = gui
-            lines[i] = line
-        end
-
-        local data = {
-            lines = lines,
-            role = role,
-        }
-        skeletons[player.Name] = data
-        return data
-    end
-
     local function bindDied(player, character)
         clearDiedConnection(player.Name)
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         if humanoid then
             diedConnections[player.Name] = humanoid.Died:Connect(function()
-                removeSkeleton(player.Name)
+                removeHighlight(player.Name)
             end)
         end
     end
 
     local function applyVisuals(player)
-        if player == LocalPlayer then
-            removeSkeleton(player.Name)
+        if player == LocalPlayer or state.espRoundActive == false then
+            removeHighlight(player.Name)
             return
         end
 
@@ -180,12 +101,31 @@ return function(enabled, state)
         local character = player.Character
         local camera = workspace.CurrentCamera
         if not role or not character or not isAlive(character) or not isInRange(character, camera) then
-            removeSkeleton(player.Name)
+            removeHighlight(player.Name)
             return
         end
 
         bindDied(player, character)
-        ensureSkeleton(player, character, role)
+
+        local color = ROLE_COLORS[role] or ROLE_COLORS.Innocent
+        local hl = highlights[player.Name]
+        if not hl or hl.Parent ~= character then
+            removeHighlight(player.Name)
+            hl = Instance.new("Highlight")
+            hl.Name = "AdminAllChams"
+            hl.FillColor = color
+            hl.OutlineColor = color
+            hl.FillTransparency = 0.35
+            hl.OutlineTransparency = 1
+            hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            hl.Adornee = character
+            hl.Parent = character
+            highlights[player.Name] = hl
+        else
+            hl.FillColor = color
+            hl.OutlineColor = color
+            hl.Enabled = true
+        end
     end
 
     local function refreshAll()
@@ -207,7 +147,7 @@ return function(enabled, state)
         if data.Removed and type(data.Removed) == "table" then
             for key in pairs(data.Removed) do
                 playerData[key] = nil
-                removeSkeleton(key)
+                removeHighlight(key)
                 clearDiedConnection(key)
             end
         end
@@ -221,27 +161,13 @@ return function(enabled, state)
             if key ~= "Removed" then
                 if value == nil then
                     playerData[key] = nil
-                    removeSkeleton(key)
+                    removeHighlight(key)
                     clearDiedConnection(key)
                 else
                     playerData[key] = value
                 end
             end
         end
-    end
-
-    local function drawLine(line, p1, p2)
-        local dx = p2.X - p1.X
-        local dy = p2.Y - p1.Y
-        local dist = math.sqrt(dx * dx + dy * dy)
-        if dist < 1 then
-            line.Visible = false
-            return
-        end
-        line.Visible = true
-        line.Position = UDim2.fromOffset((p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5)
-        line.Size = UDim2.fromOffset(dist, LINE_THICKNESS)
-        line.Rotation = math.deg(math.atan2(dy, dx))
     end
 
     table.insert(connections, RunService.RenderStepped:Connect(function()
@@ -252,36 +178,23 @@ return function(enabled, state)
 
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
-                local role = getPlayerRole(player)
-                local character = player.Character
-                if not role or not character or not isAlive(character) or not isInRange(character, camera) then
-                    if skeletons[player.Name] then
-                        removeSkeleton(player.Name)
+                if state.espRoundActive == false then
+                    if highlights[player.Name] then
+                        highlights[player.Name].Enabled = false
                     end
                     continue
                 end
 
-                local data = ensureSkeleton(player, character, role)
-                local pairsList = getPairsForRig(character)
-
-                for i, pair in ipairs(pairsList) do
-                    local line = data.lines[i]
-                    local partA = character:FindFirstChild(pair[1])
-                    local partB = character:FindFirstChild(pair[2])
-
-                    if partA and partB then
-                        local posA, onA = camera:WorldToViewportPoint(partA.Position)
-                        local posB, onB = camera:WorldToViewportPoint(partB.Position)
-
-                        if posA.Z > 0 and posB.Z > 0 and (onA or onB) then
-                            drawLine(line, posA, posB)
-                        else
-                            line.Visible = false
-                        end
-                    else
-                        line.Visible = false
+                local role = getPlayerRole(player)
+                local character = player.Character
+                if not role or not character or not isAlive(character) or not isInRange(character, camera) then
+                    if highlights[player.Name] then
+                        removeHighlight(player.Name)
                     end
+                    continue
                 end
+
+                applyVisuals(player)
             end
         end
     end))
@@ -308,7 +221,7 @@ return function(enabled, state)
             end))
             table.insert(connections, player.CharacterRemoving:Connect(function()
                 clearDiedConnection(player.Name)
-                removeSkeleton(player.Name)
+                removeHighlight(player.Name)
             end))
         end
     end
@@ -323,7 +236,7 @@ return function(enabled, state)
         end))
         table.insert(connections, player.CharacterRemoving:Connect(function()
             clearDiedConnection(player.Name)
-            removeSkeleton(player.Name)
+            removeHighlight(player.Name)
         end))
         applyVisuals(player)
     end))
@@ -332,10 +245,10 @@ return function(enabled, state)
         playerData[player.Name] = nil
         playerData[tostring(player.UserId)] = nil
         clearDiedConnection(player.Name)
-        removeSkeleton(player.Name)
+        removeHighlight(player.Name)
     end))
 
-    state.skeletonEspCleanup = function()
+    state.allChamsCleanup = function()
         for _, conn in ipairs(connections) do
             conn:Disconnect()
         end
@@ -343,10 +256,9 @@ return function(enabled, state)
         for key in pairs(diedConnections) do
             clearDiedConnection(key)
         end
-        for key in pairs(skeletons) do
-            removeSkeleton(key)
+        for key in pairs(highlights) do
+            removeHighlight(key)
         end
         table.clear(playerData)
-        gui:Destroy()
     end
 end
