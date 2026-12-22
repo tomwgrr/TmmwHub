@@ -42,8 +42,7 @@
         },
         {
           "type": "toggle",
-          "label": "Notify on Trade",
-          "on": true
+          "label": "Notify on Trade"
         },
         {
           "type": "slider",

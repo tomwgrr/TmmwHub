@@ -90,7 +90,6 @@
           "type": "toggle",
           "label": "Sauvegarde automatique",
           "id": "autosave",
-          "on": true,
           "quiet": true
         }
       ]

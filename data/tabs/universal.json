@@ -120,8 +120,7 @@
       "rows": [
         {
           "type": "toggle",
-          "label": "Anti AFK",
-          "on": true
+          "label": "Anti AFK"
         },
         {
           "type": "textbox",

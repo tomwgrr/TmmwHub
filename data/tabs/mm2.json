@@ -12,7 +12,6 @@
         {
           "type": "toggle",
           "label": "All Esp",
-          "on": true,
           "preview": "Box"
         },
         {
@@ -27,7 +26,6 @@
           "type": "toggle",
           "label": "Gun ESP",
           "id": "gunesp",
-          "on": true,
           "preview": "Gun"
         },
         {
@@ -37,7 +35,6 @@
         {
           "type": "toggle",
           "label": "All Cham",
-          "on": true,
           "preview": "Chams"
         },
         {
@@ -68,13 +65,11 @@
         {
           "type": "toggle",
           "label": "Names",
-          "on": true,
           "preview": "PlayerName"
         },
         {
           "type": "toggle",
           "label": "Health Bar",
-          "on": true,
           "preview": "Health"
         },
         {

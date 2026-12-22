@@ -29,8 +29,7 @@
         },
         {
           "type": "toggle",
-          "label": "Visible Only",
-          "on": true
+          "label": "Visible Only"
         },
         {
           "type": "choice",
