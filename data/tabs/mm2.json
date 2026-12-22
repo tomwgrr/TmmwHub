@@ -89,10 +89,6 @@
           "max": 2000,
           "value": 750,
           "suffix": " m"
-        },
-        {
-          "type": "toggle",
-          "label": "Auto Clear Visuals"
         }
       ]
     },

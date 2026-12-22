@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Anim = if env then env.Anim else require(script:WaitForChild("Anim"))
+local Logic = if env then env.Logic else require(script:WaitForChild("Logic"))
 local Theme = if env then env.Theme else require(script:WaitForChild("Theme"))
 local Window = if env then env.Window else require(script:WaitForChild("Window"))
 local Rows = if env then env.Rows else require(script:WaitForChild("Rows"))
@@ -341,6 +342,13 @@ local response = if env and env.loadData then env.loadData() else ReplicatedStor
 loading = false
 if response.ok then
 	build(response.data)
+	if type(response.data.autostart) == "table" then
+		for _, id in response.data.autostart do
+			if type(id) == "string" then
+				task.spawn(Logic.set, id, true, false)
+			end
+		end
+	end
 else
 	header.Title.Text = "Mirage - connexion impossible"
 	pages.Empty.Text = if env then "Impossible de télécharger les fichiers JSON." else "Vérifie l'adresse BaseUrl et l'option « Allow HTTP Requests »."

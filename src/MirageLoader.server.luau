@@ -30,7 +30,7 @@ end
 
 local function loadAll()
 	local manifest = fetchJson("manifest.json")
-	local data = { name = manifest.name, version = manifest.version, tabs = {} }
+	local data = { name = manifest.name, version = manifest.version, autostart = manifest.autostart, tabs = {} }
 	local paths = { manifest.theme }
 	for _, path in manifest.tabs do
 		table.insert(paths, path)
