@@ -3,12 +3,15 @@ local env = ...
 
 local index = if env and env.logicIndex then env.logicIndex else require(script.Parent:WaitForChild("logic"):WaitForChild("index"))
 local logicFolder = if not env then script.Parent:WaitForChild("logic") else nil
+local gui = if env then env.gui else script.Parent.Parent
 
 local Logic = {
 	state = {},
 	handlers = {},
 	index = index,
 }
+
+local cleaned = false
 
 local function getHandler(id: string)
 	local cached = Logic.handlers[id]
@@ -75,6 +78,30 @@ function Logic.trigger(id: string?)
 			warn("[Mirage] Erreur logique (" .. id .. ") : " .. tostring(err))
 		end
 	end
+end
+
+-- Désactive proprement toutes les options actives quand le menu est détruit / relancé.
+function Logic.cleanup()
+	if cleaned then
+		return
+	end
+	cleaned = true
+	for id, value in Logic.state do
+		if value == true then
+			Logic.state[id] = false
+			local handler = Logic.handlers[id]
+			if type(handler) == "function" then
+				local ok, err = pcall(handler, false, Logic.state)
+				if not ok then
+					warn("[Mirage] Erreur cleanup (" .. id .. ") : " .. tostring(err))
+				end
+			end
+		end
+	end
+end
+
+if gui then
+	gui.Destroying:Connect(Logic.cleanup)
 end
 
 return Logic
