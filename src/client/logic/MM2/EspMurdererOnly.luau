@@ -374,4 +374,3 @@ return function(diseable, state)
         gui:Destroy()
     end
 end
-end
