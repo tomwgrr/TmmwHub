@@ -2,7 +2,7 @@
   "name": "Mirage",
   "version": "3.3",
   "theme": "theme.json",
-  "autostart": [],
+  "autostart": ["MM2/Auto Clear Visuals"],  
   "tabs": [
     "tabs/home.json",
     "tabs/mm2.json",
