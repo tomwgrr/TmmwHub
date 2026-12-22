@@ -15,6 +15,7 @@ return {
 	["MM2/Distance"] = "MM2/Distance",
 	["MM2/Tracers"] = "MM2/Tracers",
 	["MM2/Render Distance"] = "MM2/RenderDistance",
+	["MM2/Auto Clear Visuals"] = "MM2/AutoClearVisuals",
 	["autofarm"] = "MM2/AutoFarm",
 	["MM2/Reset when full"] = "MM2/ResetWhenFull",
 	["MM2/Farm Mode"] = "MM2/FarmMode",
