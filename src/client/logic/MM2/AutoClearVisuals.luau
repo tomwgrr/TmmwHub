@@ -9,6 +9,7 @@ return function(enabled, state)
     end
 
     if not enabled then
+        state.espRoundActive = true
         return
     end
 
@@ -20,54 +21,7 @@ return function(enabled, state)
     local connections = {}
     local playerData = {}
     local running = true
-    local CHECK_INTERVAL = 0.5 -- en secondes
-
-    local CLEANUP_KEYS = {
-        "murdererEspCleanup",
-        "sheriffEspCleanup",
-        "allEspCleanup",
-        "skeletonEspCleanup",
-        "chamsCleanup",
-        "murdererChamsCleanup",
-        "sheriffChamsCleanup",
-        "allChamsCleanup",
-    }
-
-    local function clearAllVisuals()
-        for _, key in ipairs(CLEANUP_KEYS) do
-            local fn = state[key]
-            if type(fn) == "function" then
-                pcall(fn)
-                state[key] = nil
-            end
-        end
-
-        local playerGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
-        if playerGui then
-            for _, child in ipairs(playerGui:GetChildren()) do
-                if child:IsA("ScreenGui") and (
-                    string.find(child.Name, "Admin.*Esp")
-                    or string.find(child.Name, "Admin.*Cham")
-                ) then
-                    child:Destroy()
-                end
-            end
-        end
-
-        for _, player in ipairs(Players:GetPlayers()) do
-            local character = player.Character
-            if character then
-                for _, obj in ipairs(character:GetChildren()) do
-                    if obj:IsA("Highlight") and (
-                        string.find(obj.Name, "Admin.*ESP")
-                        or string.find(obj.Name, "Admin.*Cham")
-                    ) then
-                        obj:Destroy()
-                    end
-                end
-            end
-        end
-    end
+    local CHECK_INTERVAL = 0.5
 
     local function applyDelta(data)
         if type(data) ~= "table" then
@@ -113,7 +67,7 @@ return function(enabled, state)
         return false
     end
 
-    local function evaluateAndClear()
+    local function evaluateRoundState()
         local murdererAlive = false
         local otherAliveCount = 0
 
@@ -130,9 +84,43 @@ return function(enabled, state)
 
         local onlyMurdererLeft = murdererAlive and otherAliveCount == 0
         local noMurdererLeft = not murdererAlive
+        local shouldBeActive = not (onlyMurdererLeft or noMurdererLeft)
 
-        if onlyMurdererLeft or noMurdererLeft then
-            clearAllVisuals()
+        if state.espRoundActive ~= shouldBeActive then
+            state.espRoundActive = shouldBeActive
+
+            -- Nettoyage visuel immédiat des ScreenGui/Highlights sans tuer les scripts
+            if not shouldBeActive then
+                local playerGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+                if playerGui then
+                    for _, child in ipairs(playerGui:GetChildren()) do
+                        if child:IsA("ScreenGui") and (
+                            string.find(child.Name, "Admin.*Esp")
+                            or string.find(child.Name, "Admin.*Cham")
+                        ) then
+                            for _, obj in ipairs(child:GetChildren()) do
+                                if obj:IsA("GuiObject") then
+                                    obj.Visible = false
+                                end
+                            end
+                        end
+                    end
+                end
+
+                for _, player in ipairs(Players:GetPlayers()) do
+                    local character = player.Character
+                    if character then
+                        for _, obj in ipairs(character:GetChildren()) do
+                            if obj:IsA("Highlight") and (
+                                string.find(obj.Name, "Admin.*ESP")
+                                or string.find(obj.Name, "Admin.*Cham")
+                            ) then
+                                obj.Enabled = false
+                            end
+                        end
+                    end
+                end
+            end
         end
     end
 
@@ -142,18 +130,18 @@ return function(enabled, state)
 
     if ok and type(initialData) == "table" then
         playerData = initialData
-        evaluateAndClear()
+        evaluateRoundState()
     end
 
     table.insert(connections, playerDataChangedRemote.OnClientEvent:Connect(function(payload)
         applyDelta(payload)
-        evaluateAndClear()
+        evaluateRoundState()
     end))
 
     table.insert(connections, Players.PlayerRemoving:Connect(function(player)
         playerData[player.Name] = nil
         playerData[tostring(player.UserId)] = nil
-        task.defer(evaluateAndClear)
+        task.defer(evaluateRoundState)
     end))
 
     task.spawn(function()
@@ -162,12 +150,13 @@ return function(enabled, state)
             if not running then
                 break
             end
-            evaluateAndClear()
+            evaluateRoundState()
         end
     end)
 
     state.autoClearEspCleanup = function()
         running = false
+        state.espRoundActive = true
         for _, conn in ipairs(connections) do
             conn:Disconnect()
         end
