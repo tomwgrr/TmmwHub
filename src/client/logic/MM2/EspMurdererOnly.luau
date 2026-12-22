@@ -43,7 +43,7 @@ return function(enabled, state)
         end
         local boxData = espBoxes[key]
         if boxData then
-            boxData.root:Destroy()
+            boxData.box:Destroy()
             espBoxes[key] = nil
         end
     end
@@ -91,32 +91,13 @@ return function(enabled, state)
             return espBoxes[player.Name]
         end
 
-        local root = Instance.new("Frame")
-        root.Name = "Esp_" .. player.Name
-        root.BackgroundTransparency = 1
-        root.BorderSizePixel = 0
-        root.Visible = false
-        root.Parent = gui
-
-        local nameLabel = Instance.new("TextLabel")
-        nameLabel.Name = "NameLabel"
-        nameLabel.BackgroundTransparency = 1
-        nameLabel.Text = player.Name
-        nameLabel.TextColor3 = BOX_COLOR
-        nameLabel.TextStrokeTransparency = 0.75
-        nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-        nameLabel.Font = Enum.Font.Gotham
-        nameLabel.TextSize = 15
-        nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-        nameLabel.TextYAlignment = Enum.TextYAlignment.Bottom
-        nameLabel.Parent = root
-
         local box = Instance.new("Frame")
-        box.Name = "Box"
+        box.Name = "EspBox_" .. player.Name
         box.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
         box.BackgroundTransparency = 0.9
         box.BorderSizePixel = 0
-        box.Parent = root
+        box.Visible = false
+        box.Parent = gui
 
         local stroke = Instance.new("UIStroke")
         stroke.Color = BOX_COLOR
@@ -125,8 +106,6 @@ return function(enabled, state)
         stroke.Parent = box
 
         local data = {
-            root = root,
-            nameLabel = nameLabel,
             box = box,
         }
         espBoxes[player.Name] = data
@@ -220,39 +199,37 @@ return function(enabled, state)
     end
 
     local function getCharacterBounds(character, camera)
-        local cf, size = character:GetBoundingBox()
-        local hx, hy, hz = size.X * 0.5, size.Y * 0.5, size.Z * 0.5
-        local corners = {
-            cf * Vector3.new(-hx, -hy, -hz),
-            cf * Vector3.new(-hx, -hy,  hz),
-            cf * Vector3.new(-hx,  hy, -hz),
-            cf * Vector3.new(-hx,  hy,  hz),
-            cf * Vector3.new( hx, -hy, -hz),
-            cf * Vector3.new( hx, -hy,  hz),
-            cf * Vector3.new( hx,  hy, -hz),
-            cf * Vector3.new( hx,  hy,  hz),
-        }
-
-        local minX, minY = math.huge, math.huge
-        local maxX, maxY = -math.huge, -math.huge
-        local anyOnScreen = false
-
-        for _, corner in ipairs(corners) do
-            local pos, onScreen = camera:WorldToViewportPoint(corner)
-            if pos.Z > 0 then
-                if onScreen then
-                    anyOnScreen = true
-                end
-                if pos.X < minX then minX = pos.X end
-                if pos.Y < minY then minY = pos.Y end
-                if pos.X > maxX then maxX = pos.X end
-                if pos.Y > maxY then maxY = pos.Y end
-            end
-        end
-
-        if not anyOnScreen or minX == math.huge then
+        local root = character:FindFirstChild("HumanoidRootPart") or character.PrimaryPart
+        if not root then
             return nil
         end
+
+        local head = character:FindFirstChild("Head")
+        local topPos = (head and head.Position + Vector3.new(0, head.Size.Y * 0.65, 0))
+            or (root.Position + Vector3.new(0, 2.5, 0))
+        local bottomPos = root.Position - Vector3.new(0, 3.0, 0)
+
+        local topScreen, topOnScreen = camera:WorldToViewportPoint(topPos)
+        local bottomScreen, bottomOnScreen = camera:WorldToViewportPoint(bottomPos)
+
+        if topScreen.Z <= 0 or bottomScreen.Z <= 0 then
+            return nil
+        end
+        if not topOnScreen and not bottomOnScreen then
+            return nil
+        end
+
+        local height = math.abs(bottomScreen.Y - topScreen.Y)
+        if height < 4 then
+            return nil
+        end
+
+        local width = height * 0.58
+        local centerX = (topScreen.X + bottomScreen.X) * 0.5
+        local minY = math.min(topScreen.Y, bottomScreen.Y)
+        local maxY = math.max(topScreen.Y, bottomScreen.Y)
+        local minX = centerX - width * 0.5
+        local maxX = centerX + width * 0.5
 
         return minX, minY, maxX, maxY
     end
@@ -284,23 +261,15 @@ return function(enabled, state)
 
                 local minX, minY, maxX, maxY = getCharacterBounds(character, camera)
                 if not minX then
-                    data.root.Visible = false
+                    data.box.Visible = false
                     continue
                 end
 
                 local width = math.max(maxX - minX, 16)
                 local height = math.max(maxY - minY, 24)
-                local nameHeight = 18
-                local nameGap = 3
 
-                data.root.Visible = true
-                data.root.Position = UDim2.fromOffset(minX, minY - nameHeight - nameGap)
-                data.root.Size = UDim2.fromOffset(width, height + nameHeight + nameGap)
-
-                data.nameLabel.Position = UDim2.fromOffset(0, 0)
-                data.nameLabel.Size = UDim2.fromOffset(width + 100, nameHeight)
-
-                data.box.Position = UDim2.fromOffset(0, nameHeight + nameGap)
+                data.box.Visible = true
+                data.box.Position = UDim2.fromOffset(minX, minY)
                 data.box.Size = UDim2.fromOffset(width, height)
             end
         end
